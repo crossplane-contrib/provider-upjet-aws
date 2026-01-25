@@ -206,18 +206,53 @@ spec:
                                 - name
                                 - namespace
                                 type: object
+                              serviceAccountRef:
+                                description: |-
+                                  ServiceAccountRef references a Kubernetes ServiceAccount whose token,
+                                  obtained via the TokenRequest API, is used as the web identity token.
+                                  Only consulted when source is "ServiceAccount".
+                                properties:
+                                  audience:
+                                    default: sts.amazonaws.com
+                                    description: |-
+                                      Audience is the intended audience of the requested ServiceAccount token.
+                                      It must match the audience configured in the AWS IAM OIDC identity
+                                      provider's trust policy, and is "sts.amazonaws.com" by convention.
+                                    type: string
+                                  name:
+                                    description: Name of the ServiceAccount.
+                                    minLength: 1
+                                    type: string
+                                  namespace:
+                                    description: Namespace of the ServiceAccount.
+                                    minLength: 1
+                                    type: string
+                                required:
+                                - name
+                                - namespace
+                                type: object
                               source:
                                 description: Source is the source of the web identity
                                   token.
                                 enum:
                                 - Secret
                                 - Filesystem
+                                - ServiceAccount
                                 type: string
                             required:
                             - source
                             type: object
+                            x-kubernetes-validations:
+                            - message: serviceAccountRef must be set if and only if
+                                source is 'ServiceAccount'
+                              rule: (self.source == 'ServiceAccount') == has(self.serviceAccountRef)
                         type: object
                     type: object
+                    x-kubernetes-validations:
+                    - message: the Upbound credential source does not support the
+                        ServiceAccount token source
+                      rule: '!has(self.webIdentity) || !has(self.webIdentity.tokenConfig)
+                        || self.webIdentity.tokenConfig.source != ''ServiceAccount'''
                   webIdentity:
                     description: WebIdentity defines the options for assuming an IAM
                       role with a Web Identity.
@@ -263,16 +298,46 @@ spec:
                             - name
                             - namespace
                             type: object
+                          serviceAccountRef:
+                            description: |-
+                              ServiceAccountRef references a Kubernetes ServiceAccount whose token,
+                              obtained via the TokenRequest API, is used as the web identity token.
+                              Only consulted when source is "ServiceAccount".
+                            properties:
+                              audience:
+                                default: sts.amazonaws.com
+                                description: |-
+                                  Audience is the intended audience of the requested ServiceAccount token.
+                                  It must match the audience configured in the AWS IAM OIDC identity
+                                  provider's trust policy, and is "sts.amazonaws.com" by convention.
+                                type: string
+                              name:
+                                description: Name of the ServiceAccount.
+                                minLength: 1
+                                type: string
+                              namespace:
+                                description: Namespace of the ServiceAccount.
+                                minLength: 1
+                                type: string
+                            required:
+                            - name
+                            - namespace
+                            type: object
                           source:
                             description: Source is the source of the web identity
                               token.
                             enum:
                             - Secret
                             - Filesystem
+                            - ServiceAccount
                             type: string
                         required:
                         - source
                         type: object
+                        x-kubernetes-validations:
+                        - message: serviceAccountRef must be set if and only if source
+                            is 'ServiceAccount'
+                          rule: (self.source == 'ServiceAccount') == has(self.serviceAccountRef)
                     type: object
                 required:
                 - source

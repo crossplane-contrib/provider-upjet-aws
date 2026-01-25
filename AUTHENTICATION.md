@@ -223,6 +223,73 @@ in the filesystem of the provider pod, e.g,. via a `DeploymentRuntimeConfig`.
 
 The difference is that the new API effectively allows specifying the token per `ProviderConfig`.
 
+#### ServiceAccount token source
+
+In addition to `Secret` and `Filesystem`, the web identity token can be minted
+on demand for a Kubernetes `ServiceAccount` via the TokenRequest API by setting
+`tokenConfig.source: ServiceAccount`. The provider requests a short-lived token
+for the referenced `ServiceAccount` and exchanges it with
+`sts:AssumeRoleWithWebIdentity` for the role configured in
+`spec.credentials.webIdentity.roleARN`. The IAM role's trust policy must trust
+the cluster's OIDC issuer for the subject
+`system:serviceaccount:<namespace>:<name>`, exactly as with IRSA.
+
+```yaml
+apiVersion: aws.m.upbound.io/v1beta1
+kind: ProviderConfig
+metadata:
+  name: team-a
+  namespace: team-a
+spec:
+  credentials:
+    source: WebIdentity
+    webIdentity:
+      roleARN: arn:aws:iam::123456789012:role/team-a-role
+      tokenConfig:
+        source: ServiceAccount
+        serviceAccountRef:
+          name: provider-aws
+          # audience is optional and defaults to sts.amazonaws.com. It must
+          # match the audience configured in the IAM OIDC identity provider.
+          audience: sts.amazonaws.com
+```
+
+For the namespace-scoped `ProviderConfig`, the `ServiceAccount` is always taken
+from the `ProviderConfig`'s own namespace: setting
+`serviceAccountRef.namespace` is rejected by validation. This gives
+per-namespace identity isolation in multi-tenant control planes — a
+`ProviderConfig` in one namespace can never use another namespace's AWS
+identity. For the cluster-scoped `ClusterProviderConfig` (and the legacy
+cluster-scoped `ProviderConfig`), `serviceAccountRef.namespace` is required and
+may reference any namespace.
+
+Minting tokens requires granting the provider's own `ServiceAccount` the
+`create` verb on `serviceaccounts/token`. Scope this grant with
+`resourceNames` to the specific, well-known `ServiceAccount` names you intend
+to federate with AWS (see
+`examples/providerconfig/namespaced/v1beta1/rbac-for-serviceaccount-token.yaml`);
+an unscoped cluster-wide grant would allow the provider to mint a token for
+any `ServiceAccount` in the cluster, which brings it very close to
+cluster-admin.
+
+> ⚠️ **Security note**: anyone who can create a `ClusterProviderConfig` (or a
+> legacy cluster-scoped `ProviderConfig`) can reference **any** federated
+> `ServiceAccount` the provider is allowed to mint tokens for, in any
+> namespace, and thereby assume every IAM role those `ServiceAccount`s are
+> trusted for. Treat `create` permission on these cluster-scoped kinds as a
+> highly privileged grant, keep the `serviceaccounts/token` RBAC scoped with
+> `resourceNames`, and prefer the namespace-scoped `ProviderConfig` for
+> tenants. An optional `ValidatingAdmissionPolicy` for enforcing
+> ServiceAccount-only authentication is provided in
+> `examples/providerconfig/validating-admission-policy/`.
+
+Compared to the other mechanisms: use `IRSA` or `PodIdentity` when all
+`ProviderConfig`s may share the provider pod's AWS identity; use `WebIdentity`
+with the `ServiceAccount` token source when each team or namespace needs its
+own AWS identity from cluster-native `ServiceAccount`s; use `WebIdentity` with
+a `Secret`/`Filesystem` token when the token is issued by an external identity
+provider.
+
 ### IAM Role chaining configuration
 With all of the authentication mechanisms discussed above, `provider-aws` allows
 IAM role chaining to be configured [[1]]. Omitting the actual authentication

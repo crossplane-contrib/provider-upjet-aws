@@ -42,7 +42,11 @@ const (
 	authKeyWebIdentity = "WebIdentity"
 	authKeyPodIdentity = "PodIdentity"
 	authKeyUpbound     = "Upbound"
-	// authKeySAML        = "SAML"
+	// authKeySAML     = "SAML"
+
+	// tokenSourceServiceAccount is the web identity token source that mints
+	// the token for a referenced ServiceAccount via the TokenRequest API.
+	tokenSourceServiceAccount = "ServiceAccount"
 
 	envWebIdentityTokenFile = "AWS_WEB_IDENTITY_TOKEN_FILE"
 	envWebIdentityRoleARN   = "AWS_ROLE_ARN"
@@ -545,6 +549,9 @@ func webIdentityTokenRetriever(ctx context.Context, webID *v1beta1.AssumeRoleWit
 		return nil, errors.Errorf("if you intend to use IRSA together with WebIdentity auth, environment variable %s must be set together with %s. If only WebIdentity auth without any IRSA configuration is intended, %s must be unset",
 			envWebIdentityRoleARN, envWebIdentityTokenFile, envWebIdentityTokenFile)
 	}
+	if webID.TokenConfig.Source == tokenSourceServiceAccount {
+		return newServiceAccountTokenRetriever(ctx, kube, webID.TokenConfig.ServiceAccountRef)
+	}
 	return &xpWebIdentityTokenRetriever{
 		// detached from the reconcile's context on purpose, see the field's
 		// documentation.
@@ -580,8 +587,14 @@ func UseWebIdentityToken(ctx context.Context, region string, pcs *v1beta1.Provid
 	// it, so that the retriever handed to the AWS SDK stays the live one: a
 	// cached credential provider needs to re-read the token source on every
 	// refresh.
-	fingerprint, err := fingerprintIdentityToken(ctx, tokenRetriever)
-	if err != nil {
+	var fingerprint string
+	if saRetriever, ok := tokenRetriever.(*serviceAccountTokenRetriever); ok {
+		// a ServiceAccount token is minted fresh on every read, so a digest of
+		// the token itself would never be stable across reconciliations. The
+		// identity of the ServiceAccount is what determines the resulting
+		// credentials, so that is what contributes to the cache key.
+		fingerprint = saRetriever.fingerprint()
+	} else if fingerprint, err = fingerprintIdentityToken(ctx, tokenRetriever); err != nil {
 		return nil, "", err
 	}
 

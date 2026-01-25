@@ -42,6 +42,7 @@ func legacyToModernProviderConfigSpec(pc *clusterv1beta1.ProviderConfig) (*names
 		Generation:  pc.GetGeneration(),
 		UID:         pc.GetUID(),
 	}
+
 	return &mSpec, err
 }
 
@@ -52,16 +53,26 @@ func enrichLocalSecretRefs(pc *namespacedv1beta1.ProviderConfig, mg xpresource.M
 	if pc.Spec.Credentials.SecretRef != nil {
 		pc.Spec.Credentials.SecretRef.Namespace = mg.GetNamespace()
 	}
-	if pc.Spec.Credentials.Upbound != nil &&
-		pc.Spec.Credentials.Upbound.WebIdentity != nil &&
-		pc.Spec.Credentials.Upbound.WebIdentity.TokenConfig != nil &&
-		pc.Spec.Credentials.Upbound.WebIdentity.TokenConfig.SecretRef != nil {
-		pc.Spec.Credentials.Upbound.WebIdentity.TokenConfig.SecretRef.Namespace = mg.GetNamespace()
+	if pc.Spec.Credentials.Upbound != nil {
+		enrichLocalWebIdentityRefs(pc.Spec.Credentials.Upbound.WebIdentity, mg)
 	}
-	if pc.Spec.Credentials.WebIdentity != nil &&
-		pc.Spec.Credentials.WebIdentity.TokenConfig != nil &&
-		pc.Spec.Credentials.WebIdentity.TokenConfig.SecretRef != nil {
-		pc.Spec.Credentials.WebIdentity.TokenConfig.SecretRef.Namespace = mg.GetNamespace()
+	enrichLocalWebIdentityRefs(pc.Spec.Credentials.WebIdentity, mg)
+}
+
+func enrichLocalWebIdentityRefs(webID *namespacedv1beta1.AssumeRoleWithWebIdentityOptions, mg xpresource.Managed) {
+	if webID == nil || webID.TokenConfig == nil {
+		return
+	}
+	if webID.TokenConfig.SecretRef != nil {
+		webID.TokenConfig.SecretRef.Namespace = mg.GetNamespace()
+	}
+	// The namespaced ProviderConfig may only ever mint tokens for
+	// ServiceAccounts in its own namespace, which is the namespace of the
+	// managed resource referencing it. The API rejects a user-supplied
+	// namespace, and overriding it here keeps that guarantee even for objects
+	// that predate the validation.
+	if webID.TokenConfig.ServiceAccountRef != nil {
+		webID.TokenConfig.ServiceAccountRef.Namespace = mg.GetNamespace()
 	}
 }
 
