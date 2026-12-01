@@ -5,11 +5,16 @@
 package elasticache
 
 import (
+	"sort"
+	"strings"
 	"testing"
 
 	xpresource "github.com/crossplane/crossplane-runtime/v2/pkg/resource"
 	"github.com/crossplane/crossplane-runtime/v2/pkg/test"
 	"github.com/google/go-cmp/cmp"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
+	"github.com/hashicorp/terraform-provider-aws/xpprovider"
 	"github.com/pkg/errors"
 
 	"github.com/upbound/provider-aws/v2/apis/cluster/elasticache/v1beta1"
@@ -1502,4 +1507,262 @@ func v1beta2ToV1beta1Conversion(src, target xpresource.Managed) error {
 	}
 	targetTyped.Status.AtProvider.ClusterMode = []v1beta1.ClusterModeObservation{cmo}
 	return nil
+}
+
+func TestDropStaleAuthTokenUpdateStrategy(t *testing.T) {
+	type args struct {
+		params map[string]any
+	}
+	type want struct {
+		params map[string]any
+	}
+
+	cases := map[string]struct {
+		reason string
+		args   args
+		want   want
+	}{
+		"RotateWithoutToken": {
+			reason: "ROTATE without an auth token should be removed",
+			args:   args{params: map[string]any{"auth_token_update_strategy": "ROTATE", "description": "d"}},
+			want:   want{params: map[string]any{"description": "d"}},
+		},
+		"RotateWithEmptyToken": {
+			reason: "An empty auth token should count as no auth token",
+			args:   args{params: map[string]any{"auth_token_update_strategy": "ROTATE", "auth_token": ""}},
+			want:   want{params: map[string]any{"auth_token": ""}},
+		},
+		"RotateWithToken": {
+			reason: "ROTATE with an auth token should be kept",
+			args:   args{params: map[string]any{"auth_token_update_strategy": "ROTATE", "auth_token": "secret"}},
+			want:   want{params: map[string]any{"auth_token_update_strategy": "ROTATE", "auth_token": "secret"}},
+		},
+		"RotateWithWriteOnlyToken": {
+			reason: "ROTATE with a write-only auth token should be kept",
+			args:   args{params: map[string]any{"auth_token_update_strategy": "ROTATE", "auth_token_wo": "secret"}},
+			want:   want{params: map[string]any{"auth_token_update_strategy": "ROTATE", "auth_token_wo": "secret"}},
+		},
+		"SetWithoutToken": {
+			reason: "SET is never produced by late-initialization and should be left to Terraform's validation",
+			args:   args{params: map[string]any{"auth_token_update_strategy": "SET"}},
+			want:   want{params: map[string]any{"auth_token_update_strategy": "SET"}},
+		},
+		"DeleteWithoutToken": {
+			reason: "DELETE without an auth token should be kept",
+			args:   args{params: map[string]any{"auth_token_update_strategy": "DELETE"}},
+			want:   want{params: map[string]any{"auth_token_update_strategy": "DELETE"}},
+		},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			if err := dropStaleAuthTokenUpdateStrategy(nil, tc.args.params); err != nil {
+				t.Fatalf("\n%s\ndropStaleAuthTokenUpdateStrategy(...): unexpected error: %v", tc.reason, err)
+			}
+			if diff := cmp.Diff(tc.want.params, tc.args.params); diff != "" {
+				t.Errorf("\n%s\ndropStaleAuthTokenUpdateStrategy(...): -want params, +got params:\n%s", tc.reason, diff)
+			}
+		})
+	}
+}
+
+func TestReplicationGroupCustomDiff(t *testing.T) {
+	type args struct {
+		attrs  map[string]*terraform.ResourceAttrDiff
+		config map[string]any
+	}
+	type want struct {
+		attrs []string
+	}
+	rotateRemoved := &terraform.ResourceAttrDiff{Old: "ROTATE", New: "", NewRemoved: true}
+
+	cases := map[string]struct {
+		reason string
+		args   args
+		want   want
+	}{
+		"RotateRemovedWithoutToken": {
+			reason: "The removal of ROTATE without an auth token should be dropped, other diffs kept",
+			args: args{
+				attrs: map[string]*terraform.ResourceAttrDiff{
+					"auth_token_update_strategy":   rotateRemoved,
+					"log_delivery_configuration.#": {Old: "0", New: "1"},
+					"security_group_names.#":       {Old: "", New: "0"},
+				},
+				config: map[string]any{},
+			},
+			want: want{attrs: []string{"log_delivery_configuration.#"}},
+		},
+		"RotateRemovedWithToken": {
+			reason: "The removal of ROTATE with an auth token should be kept",
+			args: args{
+				attrs:  map[string]*terraform.ResourceAttrDiff{"auth_token_update_strategy": rotateRemoved},
+				config: map[string]any{"auth_token": "secret"},
+			},
+			want: want{attrs: []string{"auth_token_update_strategy"}},
+		},
+		"RotateToDelete": {
+			reason: "A change from ROTATE to DELETE should be kept",
+			args: args{
+				attrs:  map[string]*terraform.ResourceAttrDiff{"auth_token_update_strategy": {Old: "ROTATE", New: "DELETE"}},
+				config: map[string]any{"auth_token_update_strategy": "DELETE"},
+			},
+			want: want{attrs: []string{"auth_token_update_strategy"}},
+		},
+		"SetRemovedWithoutToken": {
+			reason: "The removal of SET should be kept",
+			args: args{
+				attrs:  map[string]*terraform.ResourceAttrDiff{"auth_token_update_strategy": {Old: "SET", New: "", NewRemoved: true}},
+				config: map[string]any{},
+			},
+			want: want{attrs: []string{"auth_token_update_strategy"}},
+		},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			got, err := replicationGroupCustomDiff(&terraform.InstanceDiff{Attributes: tc.args.attrs}, nil, terraform.NewResourceConfigRaw(tc.args.config))
+			if err != nil {
+				t.Fatalf("\n%s\nreplicationGroupCustomDiff(...): unexpected error: %v", tc.reason, err)
+			}
+			if diff := cmp.Diff(tc.want.attrs, attributeNames(got)); diff != "" {
+				t.Errorf("\n%s\nreplicationGroupCustomDiff(...): -want attributes, +got attributes:\n%s", tc.reason, diff)
+			}
+		})
+	}
+}
+
+// attributeNames returns the sorted attribute names of an instance diff.
+func attributeNames(d *terraform.InstanceDiff) []string {
+	names := make([]string, 0, len(d.Attributes))
+	for k := range d.Attributes {
+		names = append(names, k)
+	}
+	sort.Strings(names)
+	return names
+}
+
+// TestReplicationGroupDiffWithStaleRotate computes the diff of a
+// ReplicationGroup with the Terraform AWS provider's schema and CustomizeDiff
+// functions, the way upjet's external client does, for a ReplicationGroup
+// whose spec and state still carry the ROTATE default of the Terraform AWS
+// provider v5 and that has no auth token.
+func TestReplicationGroupDiffWithStaleRotate(t *testing.T) {
+	p, err := xpprovider.GetProviderSchema(t.Context())
+	if err != nil {
+		t.Fatalf("GetProviderSchema: %v", err)
+	}
+	res := p.ResourcesMap["aws_elasticache_replication_group"]
+	rbac := func(description, strategy string) map[string]any {
+		m := map[string]any{
+			"region":                     "us-east-1",
+			"replication_group_id":       "example",
+			"description":                description,
+			"engine":                     "redis",
+			"transit_encryption_enabled": true,
+			"user_group_ids":             []any{"example-users"},
+		}
+		if strategy != "" {
+			m["auth_token_update_strategy"] = strategy
+		}
+		return m
+	}
+	state := rbac("example", "ROTATE")
+	state["id"] = "example"
+
+	type args struct {
+		params     map[string]any
+		injector   bool
+		customDiff bool
+	}
+	type want struct {
+		err   bool
+		attrs map[string]bool
+	}
+
+	cases := map[string]struct {
+		reason string
+		args   args
+		want   want
+	}{
+		"WithoutFix": {
+			reason: "Terraform should reject ROTATE without an auth token",
+			args:   args{params: rbac("changed", "ROTATE")},
+			want:   want{err: true},
+		},
+		"WithoutCustomDiff": {
+			reason: "Without the custom diff, the removal of ROTATE should reach Terraform's update",
+			args:   args{params: rbac("changed", ""), injector: true},
+			want:   want{attrs: map[string]bool{"description": true, "auth_token_update_strategy": true}},
+		},
+		"StaleRotateInSpec": {
+			reason: "ROTATE in the spec should not cause an error or an auth token update",
+			args:   args{params: rbac("changed", "ROTATE"), injector: true, customDiff: true},
+			want:   want{attrs: map[string]bool{"description": true, "auth_token_update_strategy": false}},
+		},
+		"RotateRemovedFromSpec": {
+			reason: "Removing ROTATE from the spec should not cause an auth token update",
+			args:   args{params: rbac("changed", ""), injector: true, customDiff: true},
+			want:   want{attrs: map[string]bool{"description": true, "auth_token_update_strategy": false}},
+		},
+		"Delete": {
+			reason: "DELETE should be passed to Terraform",
+			args:   args{params: rbac("changed", "DELETE"), injector: true, customDiff: true},
+			want:   want{attrs: map[string]bool{"description": true, "auth_token_update_strategy": true}},
+		},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			got, err := upjetDiff(t, res, state, tc.args.params, tc.args.injector, tc.args.customDiff)
+			if tc.want.err {
+				if err == nil || !strings.Contains(err.Error(), "auth_token_update_strategy") {
+					t.Fatalf("\n%s\ndiff: got error %v, want an error about auth_token_update_strategy", tc.reason, err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("\n%s\ndiff: unexpected error: %v", tc.reason, err)
+			}
+			for attr, want := range tc.want.attrs {
+				if _, ok := got.Attributes[attr]; ok != want {
+					t.Errorf("\n%s\ndiff has %q: got %t, want %t (diff: %v)", tc.reason, attr, ok, want, got.Attributes)
+				}
+			}
+		})
+	}
+}
+
+// upjetDiff computes the diff like upjet's Terraform plugin SDK external
+// client: the injector runs on the parameters, the raw config is built from
+// them, the state is reconstructed from the observation, and the custom diff
+// runs after the Terraform schema diff.
+func upjetDiff(t *testing.T, res *schema.Resource, observation, params map[string]any, injector, customDiff bool) (*terraform.InstanceDiff, error) {
+	t.Helper()
+	if injector {
+		if err := dropStaleAuthTokenUpdateStrategy(nil, params); err != nil {
+			t.Fatalf("dropStaleAuthTokenUpdateStrategy: %v", err)
+		}
+	}
+	block := res.CoreConfigSchema()
+	rawConfig, err := schema.JSONMapToStateValue(params, block)
+	if err != nil {
+		t.Fatalf("JSONMapToStateValue(params): %v", err)
+	}
+	stateValue, err := schema.JSONMapToStateValue(observation, block)
+	if err != nil {
+		t.Fatalf("JSONMapToStateValue(observation): %v", err)
+	}
+	s, err := res.ShimInstanceStateFromValue(stateValue)
+	if err != nil {
+		t.Fatalf("ShimInstanceStateFromValue: %v", err)
+	}
+	s.RawPlan = stateValue
+	s.RawState = stateValue
+	s.RawConfig = rawConfig
+	config := terraform.NewResourceConfigRaw(params)
+	// The provider's CustomizeDiff interceptors need a client. Computing a
+	// diff makes no AWS API calls.
+	d, err := schema.InternalMap(res.SchemaMap()).Diff(t.Context(), s, config, res.CustomizeDiff, &xpprovider.AWSClient{}, false)
+	if err != nil || !customDiff {
+		return d, err
+	}
+	return replicationGroupCustomDiff(d, s, config)
 }
