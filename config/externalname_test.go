@@ -7,6 +7,8 @@ package config
 import (
 	"context"
 	"testing"
+
+	"github.com/google/go-cmp/cmp"
 )
 
 func TestSESV2TenantImportID(t *testing.T) {
@@ -426,6 +428,69 @@ func TestDBProxyEndpointExternalName(t *testing.T) {
 			}
 			if got != tc.externalName {
 				t.Errorf("GetExternalNameFn() = %q, want %q", got, tc.externalName)
+			}
+		})
+	}
+}
+
+func TestSSOAdminCustomerManagedPolicyAttachmentGetIDFn(t *testing.T) {
+	e := TerraformPluginSDKExternalNameConfigs["aws_ssoadmin_customer_managed_policy_attachment"]
+	permissionSetARN := "arn:aws:sso:::permissionSet/ssoins-2938j0x8920sbj72/ps-80383020jr9302rk"
+	instanceARN := "arn:aws:sso:::instance/ssoins-2938j0x8920sbj72"
+
+	type args struct {
+		reference map[string]any
+	}
+	type want struct {
+		id string
+	}
+	cases := map[string]struct {
+		reason string
+		args   args
+		want   want
+	}{
+		"PathUnset": {
+			reason: "An unset path must render as the Terraform schema default, not as <no value>.",
+			args: args{
+				reference: map[string]any{"name": "TestPolicy"},
+			},
+			want: want{
+				id: "TestPolicy,/," + permissionSetARN + "," + instanceARN,
+			},
+		},
+		"PathDefault": {
+			reason: "An explicit default path must render the same ID as an unset path.",
+			args: args{
+				reference: map[string]any{"name": "TestPolicy", "path": "/"},
+			},
+			want: want{
+				id: "TestPolicy,/," + permissionSetARN + "," + instanceARN,
+			},
+		},
+		"PathCustom": {
+			reason: "A custom path must be kept in the ID.",
+			args: args{
+				reference: map[string]any{"name": "TestPolicy", "path": "/team/"},
+			},
+			want: want{
+				id: "TestPolicy,/team/," + permissionSetARN + "," + instanceARN,
+			},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			parameters := map[string]any{
+				"customer_managed_policy_reference": []any{tc.args.reference},
+				"permission_set_arn":                permissionSetARN,
+				"instance_arn":                      instanceARN,
+			}
+			id, err := e.GetIDFn(context.Background(), "", parameters, nil)
+			if err != nil {
+				t.Fatalf("\n%s\nGetIDFn(...): unexpected error: %v", tc.reason, err)
+			}
+			if diff := cmp.Diff(tc.want.id, id); diff != "" {
+				t.Errorf("\n%s\nGetIDFn(...): -want, +got:\n%s", tc.reason, diff)
 			}
 		})
 	}
