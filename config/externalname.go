@@ -2937,7 +2937,9 @@ var TerraformPluginSDKExternalNameConfigs = map[string]config.ExternalName{
 	// SSO Managed Policy Attachments can be imported using the name, path, permission_set_arn, and instance_arn separated by a comma (,)
 	// Example: TestPolicy,/,arn:aws:sso:::permissionSet/ssoins-2938j0x8920sbj72/ps-80383020jr9302rk,arn:aws:sso:::instance/ssoins-2938j0x8920sbj72
 	// This can't really be normalized.
-	"aws_ssoadmin_customer_managed_policy_attachment": config.TemplatedStringAsIdentifier("", "{{  (index .parameters.customer_managed_policy_reference 0).name }},{{ (index .parameters.customer_managed_policy_reference 0).path }},{{ .parameters.permission_set_arn }},{{ .parameters.instance_arn }}"),
+	// path is optional and defaults to "/" in the Terraform schema. It is
+	// never late-initialized because it is nested in a required block.
+	"aws_ssoadmin_customer_managed_policy_attachment": config.TemplatedStringAsIdentifier("", `{{  (index .parameters.customer_managed_policy_reference 0).name }},{{ or (index .parameters.customer_managed_policy_reference 0).path "/" }},{{ .parameters.permission_set_arn }},{{ .parameters.instance_arn }}`),
 	// SSO Instance Access Control Attributes can be imported using the instance_arn
 	"aws_ssoadmin_instance_access_control_attributes": config.TemplatedStringAsIdentifier("", "{{ .parameters.instance_arn }}"),
 	// SSO Managed Policy Attachments can be imported using the managed_policy_arn, permission_set_arn, and instance_arn separated by a comma (,)
