@@ -475,4 +475,21 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 	p.AddResourceConfigurator("aws_ec2_tag", func(r *config.Resource) {
 		delete(r.References, "resource_id")
 	})
+
+	p.AddResourceConfigurator("aws_ec2_managed_prefix_list", func(r *config.Resource) {
+		r.TerraformCustomDiff = managedPrefixListCustomDiff
+	})
+}
+
+// managedPrefixListCustomDiff removes the version from the diff of a
+// ManagedPrefixList. The provider marks the version unknown when the entries
+// change and its update reads the version as the CurrentVersion of the
+// ModifyManagedPrefixList request. upjet applies the diff it computed, so the
+// update would read the unknown version as 0 and EC2 would reject the request.
+// Without the key the update reads the version from the observed state.
+func managedPrefixListCustomDiff(diff *terraform.InstanceDiff, _ *terraform.InstanceState, _ *terraform.ResourceConfig) (*terraform.InstanceDiff, error) {
+	if diff != nil && diff.Attributes != nil {
+		delete(diff.Attributes, "version")
+	}
+	return diff, nil
 }
