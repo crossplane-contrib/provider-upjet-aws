@@ -126,7 +126,8 @@ func TestSNSPlatformApplicationImportID(t *testing.T) {
 }
 
 func TestRdsIntegration(t *testing.T) {
-	const stubARN = "arn:aws:rds:us-west-2:000000000000:integration"
+	const stubIntegrationID = "00000000-0000-0000-0000-000000000000"
+	const stubARN = "arn:aws:rds:us-west-2:000000000000:integration:" + stubIntegrationID
 
 	e := rdsIntegration()
 
