@@ -57,12 +57,8 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 				"description",
 			},
 		}
-		r.TerraformCustomDiff = func(diff *terraform.InstanceDiff, _ *terraform.InstanceState, _ *terraform.ResourceConfig) (*terraform.InstanceDiff, error) {
-			if diff != nil && diff.Attributes != nil {
-				delete(diff.Attributes, "security_group_names.#")
-			}
-			return diff, nil
-		}
+		r.TerraformConfigurationInjector = dropStaleAuthTokenUpdateStrategy
+		r.TerraformCustomDiff = replicationGroupCustomDiff
 		delete(r.References, "log_delivery_configuration.destination")
 		r.UseAsync = true
 
@@ -156,4 +152,51 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 			SelectorFieldName: "UserIDSelector",
 		}
 	})
+}
+
+// dropStaleAuthTokenUpdateStrategy removes auth_token_update_strategy=ROTATE
+// from the Terraform configuration of a ReplicationGroup that has no auth
+// token configured.
+//
+// The Terraform AWS provider v5 defaulted auth_token_update_strategy to
+// ROTATE, and late-initialization copied that default into spec.forProvider.
+// Since v6, the provider rejects ROTATE or SET without an auth token, so such
+// ReplicationGroups can no longer be observed. Without a token there is
+// nothing to rotate, so dropping the value is safe.
+func dropStaleAuthTokenUpdateStrategy(_ map[string]any, params map[string]any) error {
+	if params["auth_token_update_strategy"] == "ROTATE" && !authTokenConfigured(params) {
+		delete(params, "auth_token_update_strategy")
+	}
+	return nil
+}
+
+// replicationGroupCustomDiff removes diffs of a ReplicationGroup that must not
+// cause an update.
+func replicationGroupCustomDiff(diff *terraform.InstanceDiff, _ *terraform.InstanceState, config *terraform.ResourceConfig) (*terraform.InstanceDiff, error) {
+	if diff == nil || diff.Attributes == nil {
+		return diff, nil
+	}
+	delete(diff.Attributes, "security_group_names.#")
+	// The Terraform state of a ReplicationGroup created with the Terraform
+	// AWS provider v5 keeps the ROTATE default, because the v6 state upgrader
+	// that removes it does not run here. Without an auth token, the change
+	// from ROTATE to no value would make the provider call
+	// ModifyReplicationGroup with an empty AuthToken, which AWS rejects.
+	if d, ok := diff.Attributes["auth_token_update_strategy"]; ok && d.Old == "ROTATE" && d.New == "" {
+		if config == nil || !authTokenConfigured(config.Raw) {
+			delete(diff.Attributes, "auth_token_update_strategy")
+		}
+	}
+	return diff, nil
+}
+
+// authTokenConfigured reports whether the Terraform configuration sets an auth
+// token, either with auth_token or with the write-only auth_token_wo.
+func authTokenConfigured(params map[string]any) bool {
+	for _, k := range []string{"auth_token", "auth_token_wo"} {
+		if v, ok := params[k].(string); ok && v != "" {
+			return true
+		}
+	}
+	return false
 }
