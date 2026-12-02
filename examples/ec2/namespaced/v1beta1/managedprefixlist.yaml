@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 The Crossplane Authors <https://crossplane.io>
+#
+# SPDX-License-Identifier: CC0-1.0
+
+apiVersion: ec2.aws.m.upbound.io/v1beta1
+kind: ManagedPrefixList
+metadata:
+  annotations:
+    meta.upbound.io/example-id: ec2/v1beta1/managedprefixlist
+    uptest.upbound.io/pre-assert-hook: testhooks/add-managedprefixlist-entry.sh
+  labels:
+    testing.upbound.io/example-name: inline-entries
+  name: inline-entries
+  namespace: upbound-system
+spec:
+  forProvider:
+    addressFamily: IPv4
+    entry:
+      - cidr: 10.0.1.0/24
+        description: Primary
+    maxEntries: 5
+    name: Inline entries
+    region: us-west-1
