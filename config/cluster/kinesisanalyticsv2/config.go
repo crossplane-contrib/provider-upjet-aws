@@ -29,5 +29,13 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 			TerraformName: "aws_kinesis_stream",
 			Extractor:     common.PathTerraformIDExtractor,
 		}
+		// application_system_rollback_configuration exists only in the upbound
+		// fork of the Terraform provider, so the upstream docs do not describe it.
+		r.MetaResource.ArgumentDocs["application_configuration.application_system_rollback_configuration"] = "- (Optional) System rollback configuration for a Flink-based application."
+		r.MetaResource.ArgumentDocs["application_configuration.application_system_rollback_configuration.rollback_enabled"] = "- (Required) Whether system rollbacks are enabled for a Flink-based application. When enabled, the service automatically reverts the application to its previous running version if an update fails."
+		// The block isn't late-initialized, so the spec of an existing
+		// Application doesn't change. Fewer objects need a migration if upstream
+		// adds the setting in another shape.
+		r.LateInitializer.IgnoredFields = append(r.LateInitializer.IgnoredFields, "application_configuration.application_system_rollback_configuration")
 	})
 }
