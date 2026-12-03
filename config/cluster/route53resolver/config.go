@@ -99,6 +99,7 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 				delete(diff.Attributes, fmt.Sprintf("ip_address.%s.subnet_id", hash))
 				delete(diff.Attributes, fmt.Sprintf("ip_address.%s.ip_id", hash))
 				delete(diff.Attributes, fmt.Sprintf("ip_address.%s.ip", hash))
+				delete(diff.Attributes, fmt.Sprintf("ip_address.%s.ipv6", hash))
 			}
 			// traverse the desired IP address list at resource config (params)
 			// we want to count the ip addresses, that has only subnet specified (no explicit ip specified, ip is left to cloud API to be automatically selected)
