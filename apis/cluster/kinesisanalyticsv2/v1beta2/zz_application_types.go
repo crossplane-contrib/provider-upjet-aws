@@ -53,6 +53,9 @@ type ApplicationConfigurationInitParameters struct {
 	// Snapshot configuration for a Flink-based application. See application_snapshot_configuration Block below.
 	ApplicationSnapshotConfiguration *ApplicationSnapshotConfigurationInitParameters `json:"applicationSnapshotConfiguration,omitempty" tf:"application_snapshot_configuration,omitempty"`
 
+	// System rollback configuration for a Flink-based application.
+	ApplicationSystemRollbackConfiguration *ApplicationSystemRollbackConfigurationInitParameters `json:"applicationSystemRollbackConfiguration,omitempty" tf:"application_system_rollback_configuration,omitempty"`
+
 	// Execution properties for a Flink-based application. See environment_properties Block below.
 	EnvironmentProperties *EnvironmentPropertiesInitParameters `json:"environmentProperties,omitempty" tf:"environment_properties,omitempty"`
 
@@ -79,6 +82,9 @@ type ApplicationConfigurationObservation struct {
 
 	// Snapshot configuration for a Flink-based application. See application_snapshot_configuration Block below.
 	ApplicationSnapshotConfiguration *ApplicationSnapshotConfigurationObservation `json:"applicationSnapshotConfiguration,omitempty" tf:"application_snapshot_configuration,omitempty"`
+
+	// System rollback configuration for a Flink-based application.
+	ApplicationSystemRollbackConfiguration *ApplicationSystemRollbackConfigurationObservation `json:"applicationSystemRollbackConfiguration,omitempty" tf:"application_system_rollback_configuration,omitempty"`
 
 	// Execution properties for a Flink-based application. See environment_properties Block below.
 	EnvironmentProperties *EnvironmentPropertiesObservation `json:"environmentProperties,omitempty" tf:"environment_properties,omitempty"`
@@ -109,6 +115,10 @@ type ApplicationConfigurationParameters struct {
 	// Snapshot configuration for a Flink-based application. See application_snapshot_configuration Block below.
 	// +kubebuilder:validation:Optional
 	ApplicationSnapshotConfiguration *ApplicationSnapshotConfigurationParameters `json:"applicationSnapshotConfiguration,omitempty" tf:"application_snapshot_configuration,omitempty"`
+
+	// System rollback configuration for a Flink-based application.
+	// +kubebuilder:validation:Optional
+	ApplicationSystemRollbackConfiguration *ApplicationSystemRollbackConfigurationParameters `json:"applicationSystemRollbackConfiguration,omitempty" tf:"application_system_rollback_configuration,omitempty"`
 
 	// Execution properties for a Flink-based application. See environment_properties Block below.
 	// +kubebuilder:validation:Optional
@@ -359,6 +369,25 @@ type ApplicationSnapshotConfigurationParameters struct {
 	// Whether snapshots are enabled for a Flink-based application.
 	// +kubebuilder:validation:Optional
 	SnapshotsEnabled *bool `json:"snapshotsEnabled" tf:"snapshots_enabled,omitempty"`
+}
+
+type ApplicationSystemRollbackConfigurationInitParameters struct {
+
+	// Whether system rollbacks are enabled for a Flink-based application. When enabled, the service automatically reverts the application to its previous running version if an update fails.
+	RollbackEnabled *bool `json:"rollbackEnabled,omitempty" tf:"rollback_enabled,omitempty"`
+}
+
+type ApplicationSystemRollbackConfigurationObservation struct {
+
+	// Whether system rollbacks are enabled for a Flink-based application. When enabled, the service automatically reverts the application to its previous running version if an update fails.
+	RollbackEnabled *bool `json:"rollbackEnabled,omitempty" tf:"rollback_enabled,omitempty"`
+}
+
+type ApplicationSystemRollbackConfigurationParameters struct {
+
+	// Whether system rollbacks are enabled for a Flink-based application. When enabled, the service automatically reverts the application to its previous running version if an update fails.
+	// +kubebuilder:validation:Optional
+	RollbackEnabled *bool `json:"rollbackEnabled" tf:"rollback_enabled,omitempty"`
 }
 
 type CheckpointConfigurationInitParameters struct {
