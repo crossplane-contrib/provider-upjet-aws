@@ -32,6 +32,16 @@ spec:
     - textSecretRef:
         key: text
         name: harness-system-prompt
+    tool:
+    - name: remote_mcp
+      type: remote_mcp
+      config:
+        remoteMcp:
+          urlSecretRef:
+            key: url
+            name: harness-remote-mcp-url
+          headersSecretRef:
+            name: harness-remote-mcp-headers
     memory:
       agentcoreMemoryConfiguration:
         arnRef:
@@ -89,3 +99,27 @@ metadata:
     meta.upbound.io/example-id: bedrockagentcore/v1beta1/harness
 stringData:
   text: "You are a helpful assistant."
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: harness-remote-mcp-url
+  namespace: upbound-system
+  labels:
+    testing.upbound.io/example-name: harness
+  annotations:
+    meta.upbound.io/example-id: bedrockagentcore/v1beta1/harness
+stringData:
+  url: https://example.com/mcp
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: harness-remote-mcp-headers
+  namespace: upbound-system
+  labels:
+    testing.upbound.io/example-name: harness
+  annotations:
+    meta.upbound.io/example-id: bedrockagentcore/v1beta1/harness
+stringData:
+  Authorization: "Bearer example-token"
