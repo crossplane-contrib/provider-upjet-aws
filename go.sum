@@ -659,8 +659,8 @@ github.com/crossplane/crossplane-tools v0.0.0-20260719180100-659f1dc036c5 h1:JTW
 github.com/crossplane/crossplane-tools v0.0.0-20260719180100-659f1dc036c5/go.mod h1:W5PNfXAOkvDjcDUCBsP2mEFDneCrrcMo1t+U3Dj5mjI=
 github.com/crossplane/crossplane/apis/v2 v2.5.0 h1:AfSCdGydtGIazFjYKKr12F4lcDU+rwLd9N4smENWW0E=
 github.com/crossplane/crossplane/apis/v2 v2.5.0/go.mod h1:DWq2kh81zXUPGHAxOtmISAY6v3vDAxR+NBbPqpWitco=
-github.com/crossplane/upjet/v2 v2.5.1-0.20261113092427-458b2e013aeb h1:FN1FLnSw0M033ftzXf+X7pWhVyvDyCR01StZ3G9Z2SM=
-github.com/crossplane/upjet/v2 v2.5.1-0.20261113092427-458b2e013aeb/go.mod h1:2IsbdAAWWJ+lVyMVf+KrSK/juZmMsDd3yBDkJlHqR/0=
+github.com/crossplane/upjet/v2 v2.5.1-0.20261207115706-4f0ed97a93f0 h1:khZ9w2sJgNtr+LPNAptqwwYfyDaIg6WAY5JK+zhrpCg=
+github.com/crossplane/upjet/v2 v2.5.1-0.20261207115706-4f0ed97a93f0/go.mod h1:FGvDCFyqUueK+1LgL9r5Bo6IzECVuFaRBNF0mE5AN20=
 github.com/cyphar/filepath-securejoin v0.6.1 h1:5CeZ1jPXEiYt3+Z6zqprSAgSWiggmpVyciv8syjIpVE=
 github.com/cyphar/filepath-securejoin v0.6.1/go.mod h1:A8hd4EnAeyujCJRrICiOWqjS1AX0a9kM5XL+NwKoYSc=
 github.com/dave/jennifer v1.7.1 h1:B4jJJDHelWcDhlRQxWeo0Npa/pYKBLrirAQoTN45txo=
