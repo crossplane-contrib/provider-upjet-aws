@@ -32,28 +32,6 @@ type CatalogParameters struct {
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 }
 
-type ColumnWildcardInitParameters struct {
-
-	// Excludes column names. Any column with this name will be excluded.
-	// +listType=set
-	ExcludedColumnNames []*string `json:"excludedColumnNames,omitempty" tf:"excluded_column_names,omitempty"`
-}
-
-type ColumnWildcardObservation struct {
-
-	// Excludes column names. Any column with this name will be excluded.
-	// +listType=set
-	ExcludedColumnNames []*string `json:"excludedColumnNames,omitempty" tf:"excluded_column_names,omitempty"`
-}
-
-type ColumnWildcardParameters struct {
-
-	// Excludes column names. Any column with this name will be excluded.
-	// +kubebuilder:validation:Optional
-	// +listType=set
-	ExcludedColumnNames []*string `json:"excludedColumnNames,omitempty" tf:"excluded_column_names,omitempty"`
-}
-
 type ConditionInitParameters struct {
 }
 
@@ -64,55 +42,6 @@ type ConditionObservation struct {
 }
 
 type ConditionParameters struct {
-}
-
-type DataCellsFilterInitParameters struct {
-
-	// Database in the Glue Data Catalog.
-	DatabaseName *string `json:"databaseName,omitempty" tf:"database_name,omitempty"`
-
-	// Name of the data cells filter.
-	Name *string `json:"name,omitempty" tf:"name,omitempty"`
-
-	// ID of the catalog to which the table belongs.
-	TableCatalogID *string `json:"tableCatalogId,omitempty" tf:"table_catalog_id,omitempty"`
-
-	// Name of the table.
-	TableName *string `json:"tableName,omitempty" tf:"table_name,omitempty"`
-}
-
-type DataCellsFilterObservation struct {
-
-	// Database in the Glue Data Catalog.
-	DatabaseName *string `json:"databaseName,omitempty" tf:"database_name,omitempty"`
-
-	// Name of the data cells filter.
-	Name *string `json:"name,omitempty" tf:"name,omitempty"`
-
-	// ID of the catalog to which the table belongs.
-	TableCatalogID *string `json:"tableCatalogId,omitempty" tf:"table_catalog_id,omitempty"`
-
-	// Name of the table.
-	TableName *string `json:"tableName,omitempty" tf:"table_name,omitempty"`
-}
-
-type DataCellsFilterParameters struct {
-
-	// Database in the Glue Data Catalog.
-	// +kubebuilder:validation:Optional
-	DatabaseName *string `json:"databaseName,omitempty" tf:"database_name,omitempty"`
-
-	// Name of the data cells filter.
-	// +kubebuilder:validation:Optional
-	Name *string `json:"name,omitempty" tf:"name,omitempty"`
-
-	// ID of the catalog to which the table belongs.
-	// +kubebuilder:validation:Optional
-	TableCatalogID *string `json:"tableCatalogId,omitempty" tf:"table_catalog_id,omitempty"`
-
-	// Name of the table.
-	// +kubebuilder:validation:Optional
-	TableName *string `json:"tableName,omitempty" tf:"table_name,omitempty"`
 }
 
 type DataLocationInitParameters struct {
@@ -427,13 +356,62 @@ type PrincipalParameters struct {
 	DataLakePrincipalIdentifierSelector *v2.NamespacedSelector `json:"dataLakePrincipalIdentifierSelector,omitempty" tf:"-"`
 }
 
+type ResourceDataDataCellsFilterInitParameters struct {
+
+	// Database in the Glue Data Catalog.
+	DatabaseName *string `json:"databaseName,omitempty" tf:"database_name,omitempty"`
+
+	// Name of the data cells filter.
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// ID of the catalog to which the table belongs.
+	TableCatalogID *string `json:"tableCatalogId,omitempty" tf:"table_catalog_id,omitempty"`
+
+	// Name of the table.
+	TableName *string `json:"tableName,omitempty" tf:"table_name,omitempty"`
+}
+
+type ResourceDataDataCellsFilterObservation struct {
+
+	// Database in the Glue Data Catalog.
+	DatabaseName *string `json:"databaseName,omitempty" tf:"database_name,omitempty"`
+
+	// Name of the data cells filter.
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// ID of the catalog to which the table belongs.
+	TableCatalogID *string `json:"tableCatalogId,omitempty" tf:"table_catalog_id,omitempty"`
+
+	// Name of the table.
+	TableName *string `json:"tableName,omitempty" tf:"table_name,omitempty"`
+}
+
+type ResourceDataDataCellsFilterParameters struct {
+
+	// Database in the Glue Data Catalog.
+	// +kubebuilder:validation:Optional
+	DatabaseName *string `json:"databaseName,omitempty" tf:"database_name,omitempty"`
+
+	// Name of the data cells filter.
+	// +kubebuilder:validation:Optional
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// ID of the catalog to which the table belongs.
+	// +kubebuilder:validation:Optional
+	TableCatalogID *string `json:"tableCatalogId,omitempty" tf:"table_catalog_id,omitempty"`
+
+	// Name of the table.
+	// +kubebuilder:validation:Optional
+	TableName *string `json:"tableName,omitempty" tf:"table_name,omitempty"`
+}
+
 type ResourceDataInitParameters struct {
 
 	// Identifier for the Data Catalog. By default, the account ID. The Data Catalog is the persistent metadata store. It contains database definitions, table definitions, and other control information to manage your Lake Formation environment. See catalog Block for more details.
 	Catalog []CatalogInitParameters `json:"catalog,omitempty" tf:"catalog,omitempty"`
 
 	// Data cell filter. See data_cells_filter Block for more details.
-	DataCellsFilter []DataCellsFilterInitParameters `json:"dataCellsFilter,omitempty" tf:"data_cells_filter,omitempty"`
+	DataCellsFilter []ResourceDataDataCellsFilterInitParameters `json:"dataCellsFilter,omitempty" tf:"data_cells_filter,omitempty"`
 
 	// Location of an Amazon S3 path where permissions are granted or revoked. See data_location Block for more details.
 	DataLocation []DataLocationInitParameters `json:"dataLocation,omitempty" tf:"data_location,omitempty"`
@@ -463,7 +441,7 @@ type ResourceDataObservation struct {
 	Catalog []CatalogObservation `json:"catalog,omitempty" tf:"catalog,omitempty"`
 
 	// Data cell filter. See data_cells_filter Block for more details.
-	DataCellsFilter []DataCellsFilterObservation `json:"dataCellsFilter,omitempty" tf:"data_cells_filter,omitempty"`
+	DataCellsFilter []ResourceDataDataCellsFilterObservation `json:"dataCellsFilter,omitempty" tf:"data_cells_filter,omitempty"`
 
 	// Location of an Amazon S3 path where permissions are granted or revoked. See data_location Block for more details.
 	DataLocation []DataLocationObservation `json:"dataLocation,omitempty" tf:"data_location,omitempty"`
@@ -495,7 +473,7 @@ type ResourceDataParameters struct {
 
 	// Data cell filter. See data_cells_filter Block for more details.
 	// +kubebuilder:validation:Optional
-	DataCellsFilter []DataCellsFilterParameters `json:"dataCellsFilter,omitempty" tf:"data_cells_filter,omitempty"`
+	DataCellsFilter []ResourceDataDataCellsFilterParameters `json:"dataCellsFilter,omitempty" tf:"data_cells_filter,omitempty"`
 
 	// Location of an Amazon S3 path where permissions are granted or revoked. See data_location Block for more details.
 	// +kubebuilder:validation:Optional
@@ -611,6 +589,28 @@ type TableParameters struct {
 	Wildcard *bool `json:"wildcard,omitempty" tf:"wildcard,omitempty"`
 }
 
+type TableWithColumnsColumnWildcardInitParameters struct {
+
+	// Excludes column names. Any column with this name will be excluded.
+	// +listType=set
+	ExcludedColumnNames []*string `json:"excludedColumnNames,omitempty" tf:"excluded_column_names,omitempty"`
+}
+
+type TableWithColumnsColumnWildcardObservation struct {
+
+	// Excludes column names. Any column with this name will be excluded.
+	// +listType=set
+	ExcludedColumnNames []*string `json:"excludedColumnNames,omitempty" tf:"excluded_column_names,omitempty"`
+}
+
+type TableWithColumnsColumnWildcardParameters struct {
+
+	// Excludes column names. Any column with this name will be excluded.
+	// +kubebuilder:validation:Optional
+	// +listType=set
+	ExcludedColumnNames []*string `json:"excludedColumnNames,omitempty" tf:"excluded_column_names,omitempty"`
+}
+
 type TableWithColumnsInitParameters struct {
 
 	// Identifier for the Data Catalog where the location is registered with Lake Formation. By default, it is the account ID of the caller.
@@ -621,7 +621,7 @@ type TableWithColumnsInitParameters struct {
 	ColumnNames []*string `json:"columnNames,omitempty" tf:"column_names,omitempty"`
 
 	// Wildcard specified by a ColumnWildcard object. At least one of ColumnNames or ColumnWildcard is required. See column_wildcard Block for more details.
-	ColumnWildcard *ColumnWildcardInitParameters `json:"columnWildcard,omitempty" tf:"column_wildcard,omitempty"`
+	ColumnWildcard *TableWithColumnsColumnWildcardInitParameters `json:"columnWildcard,omitempty" tf:"column_wildcard,omitempty"`
 
 	// Database in the Glue Data Catalog.
 	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/namespaced/glue/v1beta1.CatalogDatabase
@@ -658,7 +658,7 @@ type TableWithColumnsObservation struct {
 	ColumnNames []*string `json:"columnNames,omitempty" tf:"column_names,omitempty"`
 
 	// Wildcard specified by a ColumnWildcard object. At least one of ColumnNames or ColumnWildcard is required. See column_wildcard Block for more details.
-	ColumnWildcard *ColumnWildcardObservation `json:"columnWildcard,omitempty" tf:"column_wildcard,omitempty"`
+	ColumnWildcard *TableWithColumnsColumnWildcardObservation `json:"columnWildcard,omitempty" tf:"column_wildcard,omitempty"`
 
 	// Database in the Glue Data Catalog.
 	DatabaseName *string `json:"databaseName,omitempty" tf:"database_name,omitempty"`
@@ -680,7 +680,7 @@ type TableWithColumnsParameters struct {
 
 	// Wildcard specified by a ColumnWildcard object. At least one of ColumnNames or ColumnWildcard is required. See column_wildcard Block for more details.
 	// +kubebuilder:validation:Optional
-	ColumnWildcard *ColumnWildcardParameters `json:"columnWildcard,omitempty" tf:"column_wildcard,omitempty"`
+	ColumnWildcard *TableWithColumnsColumnWildcardParameters `json:"columnWildcard,omitempty" tf:"column_wildcard,omitempty"`
 
 	// Database in the Glue Data Catalog.
 	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/namespaced/glue/v1beta1.CatalogDatabase

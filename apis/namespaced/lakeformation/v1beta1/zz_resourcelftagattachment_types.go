@@ -274,6 +274,28 @@ type ResourceLFTagAttachmentTableParameters struct {
 	Wildcard *bool `json:"wildcard,omitempty" tf:"wildcard,omitempty"`
 }
 
+type ResourceLFTagAttachmentTableWithColumnsColumnWildcardInitParameters struct {
+
+	// Set of column names for the table to exclude.
+	// +listType=set
+	ExcludedColumnNames []*string `json:"excludedColumnNames,omitempty" tf:"excluded_column_names,omitempty"`
+}
+
+type ResourceLFTagAttachmentTableWithColumnsColumnWildcardObservation struct {
+
+	// Set of column names for the table to exclude.
+	// +listType=set
+	ExcludedColumnNames []*string `json:"excludedColumnNames,omitempty" tf:"excluded_column_names,omitempty"`
+}
+
+type ResourceLFTagAttachmentTableWithColumnsColumnWildcardParameters struct {
+
+	// Set of column names for the table to exclude.
+	// +kubebuilder:validation:Optional
+	// +listType=set
+	ExcludedColumnNames []*string `json:"excludedColumnNames,omitempty" tf:"excluded_column_names,omitempty"`
+}
+
 type ResourceLFTagAttachmentTableWithColumnsInitParameters struct {
 
 	// Identifier for the Data Catalog. By default, the account ID. The Data Catalog is the persistent metadata store. It contains database definitions, table definitions, and other control information to manage your Lake Formation environment.
@@ -284,7 +306,7 @@ type ResourceLFTagAttachmentTableWithColumnsInitParameters struct {
 	ColumnNames []*string `json:"columnNames,omitempty" tf:"column_names,omitempty"`
 
 	// Option to add column wildcard. See Column Wildcard for more details.
-	ColumnWildcard *TableWithColumnsColumnWildcardInitParameters `json:"columnWildcard,omitempty" tf:"column_wildcard,omitempty"`
+	ColumnWildcard *ResourceLFTagAttachmentTableWithColumnsColumnWildcardInitParameters `json:"columnWildcard,omitempty" tf:"column_wildcard,omitempty"`
 
 	// Name of the database for the table. Unique to a Data Catalog.
 	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/namespaced/glue/v1beta1.CatalogDatabase
@@ -321,7 +343,7 @@ type ResourceLFTagAttachmentTableWithColumnsObservation struct {
 	ColumnNames []*string `json:"columnNames,omitempty" tf:"column_names,omitempty"`
 
 	// Option to add column wildcard. See Column Wildcard for more details.
-	ColumnWildcard *TableWithColumnsColumnWildcardObservation `json:"columnWildcard,omitempty" tf:"column_wildcard,omitempty"`
+	ColumnWildcard *ResourceLFTagAttachmentTableWithColumnsColumnWildcardObservation `json:"columnWildcard,omitempty" tf:"column_wildcard,omitempty"`
 
 	// Name of the database for the table. Unique to a Data Catalog.
 	DatabaseName *string `json:"databaseName,omitempty" tf:"database_name,omitempty"`
@@ -343,7 +365,7 @@ type ResourceLFTagAttachmentTableWithColumnsParameters struct {
 
 	// Option to add column wildcard. See Column Wildcard for more details.
 	// +kubebuilder:validation:Optional
-	ColumnWildcard *TableWithColumnsColumnWildcardParameters `json:"columnWildcard,omitempty" tf:"column_wildcard,omitempty"`
+	ColumnWildcard *ResourceLFTagAttachmentTableWithColumnsColumnWildcardParameters `json:"columnWildcard,omitempty" tf:"column_wildcard,omitempty"`
 
 	// Name of the database for the table. Unique to a Data Catalog.
 	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/namespaced/glue/v1beta1.CatalogDatabase
@@ -370,28 +392,6 @@ type ResourceLFTagAttachmentTableWithColumnsParameters struct {
 	// Selector for a CatalogTable in glue to populate name.
 	// +kubebuilder:validation:Optional
 	NameSelector *v2.NamespacedSelector `json:"nameSelector,omitempty" tf:"-"`
-}
-
-type TableWithColumnsColumnWildcardInitParameters struct {
-
-	// Set of column names for the table to exclude.
-	// +listType=set
-	ExcludedColumnNames []*string `json:"excludedColumnNames,omitempty" tf:"excluded_column_names,omitempty"`
-}
-
-type TableWithColumnsColumnWildcardObservation struct {
-
-	// Set of column names for the table to exclude.
-	// +listType=set
-	ExcludedColumnNames []*string `json:"excludedColumnNames,omitempty" tf:"excluded_column_names,omitempty"`
-}
-
-type TableWithColumnsColumnWildcardParameters struct {
-
-	// Set of column names for the table to exclude.
-	// +kubebuilder:validation:Optional
-	// +listType=set
-	ExcludedColumnNames []*string `json:"excludedColumnNames,omitempty" tf:"excluded_column_names,omitempty"`
 }
 
 // ResourceLFTagAttachmentSpec defines the desired state of ResourceLFTagAttachment

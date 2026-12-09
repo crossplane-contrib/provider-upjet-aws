@@ -658,6 +658,7 @@ import (
 	key "github.com/upbound/provider-aws/v2/internal/controller/namespaced/kms/key"
 	replicaexternalkey "github.com/upbound/provider-aws/v2/internal/controller/namespaced/kms/replicaexternalkey"
 	replicakey "github.com/upbound/provider-aws/v2/internal/controller/namespaced/kms/replicakey"
+	datacellsfilter "github.com/upbound/provider-aws/v2/internal/controller/namespaced/lakeformation/datacellsfilter"
 	datalakesettings "github.com/upbound/provider-aws/v2/internal/controller/namespaced/lakeformation/datalakesettings"
 	lftag "github.com/upbound/provider-aws/v2/internal/controller/namespaced/lakeformation/lftag"
 	lftagexpression "github.com/upbound/provider-aws/v2/internal/controller/namespaced/lakeformation/lftagexpression"
@@ -1754,6 +1755,7 @@ func Setup_monolith(mgr ctrl.Manager, o controller.Options) error {
 		key.Setup,
 		replicaexternalkey.Setup,
 		replicakey.Setup,
+		datacellsfilter.Setup,
 		datalakesettings.Setup,
 		lftag.Setup,
 		lftagexpression.Setup,
@@ -2856,6 +2858,7 @@ func SetupGated_monolith(mgr ctrl.Manager, o controller.Options) error {
 		key.SetupGated,
 		replicaexternalkey.SetupGated,
 		replicakey.SetupGated,
+		datacellsfilter.SetupGated,
 		datalakesettings.SetupGated,
 		lftag.SetupGated,
 		lftagexpression.SetupGated,
@@ -3957,6 +3960,7 @@ func SetupWebhookWithManager_monolith(mgr ctrl.Manager) error {
 		key.SetupWebhookWithManager,
 		replicaexternalkey.SetupWebhookWithManager,
 		replicakey.SetupWebhookWithManager,
+		datacellsfilter.SetupWebhookWithManager,
 		datalakesettings.SetupWebhookWithManager,
 		lftag.SetupWebhookWithManager,
 		lftagexpression.SetupWebhookWithManager,

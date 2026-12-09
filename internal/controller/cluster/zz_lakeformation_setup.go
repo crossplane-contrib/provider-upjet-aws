@@ -9,6 +9,7 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
+	datacellsfilter "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/datacellsfilter"
 	datalakesettings "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/datalakesettings"
 	lftag "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/lftag"
 	lftagexpression "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/lftagexpression"
@@ -23,6 +24,7 @@ import (
 // the supplied manager.
 func Setup_lakeformation(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
+		datacellsfilter.Setup,
 		datalakesettings.Setup,
 		lftag.Setup,
 		lftagexpression.Setup,
@@ -43,6 +45,7 @@ func Setup_lakeformation(mgr ctrl.Manager, o controller.Options) error {
 // the supplied manager gated.
 func SetupGated_lakeformation(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
+		datacellsfilter.SetupGated,
 		datalakesettings.SetupGated,
 		lftag.SetupGated,
 		lftagexpression.SetupGated,
@@ -62,6 +65,7 @@ func SetupGated_lakeformation(mgr ctrl.Manager, o controller.Options) error {
 // SetupWebhookWithManager_lakeformation registers conversion webhooks for all resource kinds in the group.
 func SetupWebhookWithManager_lakeformation(mgr ctrl.Manager) error {
 	for _, setup := range []func(ctrl.Manager) error{
+		datacellsfilter.SetupWebhookWithManager,
 		datalakesettings.SetupWebhookWithManager,
 		lftag.SetupWebhookWithManager,
 		lftagexpression.SetupWebhookWithManager,

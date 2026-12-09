@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2025 The Crossplane Authors <https://crossplane.io>
+#
+# SPDX-License-Identifier: CC0-1.0
+
+
+apiVersion: lakeformation.aws.upbound.io/v1beta1
+kind: DataCellsFilter
+metadata:
+  annotations:
+    meta.upbound.io/example-id: lakeformation/v1beta1/datacellsfilter
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    region: us-west-1
+    tableData:
+      columnNames:
+      - my_column
+      databaseNameSelector:
+        matchLabels:
+          testing.upbound.io/example-name: example
+      name: example
+      rowFilter:
+        filterExpression: my_column='example'
+      tableCatalogId: ${data.aws_caller_identity.current.account_id}
+      tableNameSelector:
+        matchLabels:
+          testing.upbound.io/example-name: example

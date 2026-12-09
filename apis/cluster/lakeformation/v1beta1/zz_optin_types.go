@@ -32,28 +32,6 @@ type CatalogParameters struct {
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 }
 
-type ColumnWildcardInitParameters struct {
-
-	// Excludes column names. Any column with this name will be excluded.
-	// +listType=set
-	ExcludedColumnNames []*string `json:"excludedColumnNames,omitempty" tf:"excluded_column_names,omitempty"`
-}
-
-type ColumnWildcardObservation struct {
-
-	// Excludes column names. Any column with this name will be excluded.
-	// +listType=set
-	ExcludedColumnNames []*string `json:"excludedColumnNames,omitempty" tf:"excluded_column_names,omitempty"`
-}
-
-type ColumnWildcardParameters struct {
-
-	// Excludes column names. Any column with this name will be excluded.
-	// +kubebuilder:validation:Optional
-	// +listType=set
-	ExcludedColumnNames []*string `json:"excludedColumnNames,omitempty" tf:"excluded_column_names,omitempty"`
-}
-
 type ConditionInitParameters struct {
 }
 
@@ -621,7 +599,7 @@ type ResourceDataTableWithColumnsInitParameters struct {
 	ColumnNames []*string `json:"columnNames,omitempty" tf:"column_names,omitempty"`
 
 	// Wildcard specified by a ColumnWildcard object. At least one of ColumnNames or ColumnWildcard is required. See column_wildcard Block for more details.
-	ColumnWildcard *ColumnWildcardInitParameters `json:"columnWildcard,omitempty" tf:"column_wildcard,omitempty"`
+	ColumnWildcard *TableWithColumnsColumnWildcardInitParameters `json:"columnWildcard,omitempty" tf:"column_wildcard,omitempty"`
 
 	// Database in the Glue Data Catalog.
 	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/cluster/glue/v1beta2.CatalogDatabase
@@ -658,7 +636,7 @@ type ResourceDataTableWithColumnsObservation struct {
 	ColumnNames []*string `json:"columnNames,omitempty" tf:"column_names,omitempty"`
 
 	// Wildcard specified by a ColumnWildcard object. At least one of ColumnNames or ColumnWildcard is required. See column_wildcard Block for more details.
-	ColumnWildcard *ColumnWildcardObservation `json:"columnWildcard,omitempty" tf:"column_wildcard,omitempty"`
+	ColumnWildcard *TableWithColumnsColumnWildcardObservation `json:"columnWildcard,omitempty" tf:"column_wildcard,omitempty"`
 
 	// Database in the Glue Data Catalog.
 	DatabaseName *string `json:"databaseName,omitempty" tf:"database_name,omitempty"`
@@ -680,7 +658,7 @@ type ResourceDataTableWithColumnsParameters struct {
 
 	// Wildcard specified by a ColumnWildcard object. At least one of ColumnNames or ColumnWildcard is required. See column_wildcard Block for more details.
 	// +kubebuilder:validation:Optional
-	ColumnWildcard *ColumnWildcardParameters `json:"columnWildcard,omitempty" tf:"column_wildcard,omitempty"`
+	ColumnWildcard *TableWithColumnsColumnWildcardParameters `json:"columnWildcard,omitempty" tf:"column_wildcard,omitempty"`
 
 	// Database in the Glue Data Catalog.
 	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/cluster/glue/v1beta2.CatalogDatabase
@@ -707,6 +685,28 @@ type ResourceDataTableWithColumnsParameters struct {
 	// Selector for a CatalogTable in glue to populate name.
 	// +kubebuilder:validation:Optional
 	NameSelector *v2.Selector `json:"nameSelector,omitempty" tf:"-"`
+}
+
+type TableWithColumnsColumnWildcardInitParameters struct {
+
+	// Excludes column names. Any column with this name will be excluded.
+	// +listType=set
+	ExcludedColumnNames []*string `json:"excludedColumnNames,omitempty" tf:"excluded_column_names,omitempty"`
+}
+
+type TableWithColumnsColumnWildcardObservation struct {
+
+	// Excludes column names. Any column with this name will be excluded.
+	// +listType=set
+	ExcludedColumnNames []*string `json:"excludedColumnNames,omitempty" tf:"excluded_column_names,omitempty"`
+}
+
+type TableWithColumnsColumnWildcardParameters struct {
+
+	// Excludes column names. Any column with this name will be excluded.
+	// +kubebuilder:validation:Optional
+	// +listType=set
+	ExcludedColumnNames []*string `json:"excludedColumnNames,omitempty" tf:"excluded_column_names,omitempty"`
 }
 
 // OptInSpec defines the desired state of OptIn

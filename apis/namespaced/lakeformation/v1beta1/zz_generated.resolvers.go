@@ -18,8 +18,109 @@ import (
 	client "sigs.k8s.io/controller-runtime/pkg/client"
 )
 
-func (mg *DataLakeSettings) ResolveReferences( // ResolveReferences of this DataLakeSettings.
+func (mg *DataCellsFilter) ResolveReferences( // ResolveReferences of this DataCellsFilter.
 	ctx context.Context, c client.Reader) error {
+	var m xpresource.Managed
+	var l xpresource.ManagedList
+	r := reference.NewAPINamespacedResolver(c, mg)
+
+	var rsp reference.NamespacedResolutionResponse
+	var err error
+
+	if mg.Spec.ForProvider.TableData != nil {
+		{
+			m, l, err = apisresolver.GetManagedResource("glue.aws.m.upbound.io", "v1beta1", "CatalogDatabase", "CatalogDatabaseList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.TableData.DatabaseName),
+				Extract:      reference.ExternalName(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.TableData.DatabaseNameRef,
+				Selector:     mg.Spec.ForProvider.TableData.DatabaseNameSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.TableData.DatabaseName")
+		}
+		mg.Spec.ForProvider.TableData.DatabaseName = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.TableData.DatabaseNameRef = rsp.ResolvedReference
+
+	}
+	if mg.Spec.ForProvider.TableData != nil {
+		{
+			m, l, err = apisresolver.GetManagedResource("glue.aws.m.upbound.io", "v1beta1", "CatalogTable", "CatalogTableList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.TableData.TableName),
+				Extract:      reference.ExternalName(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.TableData.TableNameRef,
+				Selector:     mg.Spec.ForProvider.TableData.TableNameSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.TableData.TableName")
+		}
+		mg.Spec.ForProvider.TableData.TableName = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.TableData.TableNameRef = rsp.ResolvedReference
+
+	}
+	if mg.Spec.InitProvider.TableData != nil {
+		{
+			m, l, err = apisresolver.GetManagedResource("glue.aws.m.upbound.io", "v1beta1", "CatalogDatabase", "CatalogDatabaseList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.TableData.DatabaseName),
+				Extract:      reference.ExternalName(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.TableData.DatabaseNameRef,
+				Selector:     mg.Spec.InitProvider.TableData.DatabaseNameSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.TableData.DatabaseName")
+		}
+		mg.Spec.InitProvider.TableData.DatabaseName = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.TableData.DatabaseNameRef = rsp.ResolvedReference
+
+	}
+	if mg.Spec.InitProvider.TableData != nil {
+		{
+			m, l, err = apisresolver.GetManagedResource("glue.aws.m.upbound.io", "v1beta1", "CatalogTable", "CatalogTableList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.TableData.TableName),
+				Extract:      reference.ExternalName(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.TableData.TableNameRef,
+				Selector:     mg.Spec.InitProvider.TableData.TableNameSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.TableData.TableName")
+		}
+		mg.Spec.InitProvider.TableData.TableName = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.TableData.TableNameRef = rsp.ResolvedReference
+
+	}
+
+	return nil
+}
+
+// ResolveReferences of this DataLakeSettings.
+func (mg *DataLakeSettings) ResolveReferences(ctx context.Context, c client.Reader) error {
 	var m xpresource.Managed
 	var l xpresource.ManagedList
 	r := reference.NewAPINamespacedResolver(c, mg)
