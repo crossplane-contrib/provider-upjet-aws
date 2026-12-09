@@ -10,6 +10,9 @@ package v1beta1
 func (tr *DataLakeSettings) Hub() {}
 
 // Hub marks this type as a conversion hub.
+func (tr *LFTag) Hub() {}
+
+// Hub marks this type as a conversion hub.
 func (tr *OptIn) Hub() {}
 
 // Hub marks this type as a conversion hub.
