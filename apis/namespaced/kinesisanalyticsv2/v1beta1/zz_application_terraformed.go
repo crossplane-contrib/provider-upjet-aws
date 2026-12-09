@@ -121,6 +121,7 @@ func (tr *Application) LateInitialize(attrs []byte) (bool, error) {
 	}
 	opts := []resource.GenericLateInitializerOption{resource.WithZeroValueJSONOmitEmptyFilter(resource.CNameWildcard)}
 	opts = append(opts, resource.WithNameFilter("ApplicationConfiguration.ApplicationSystemRollbackConfiguration"))
+	opts = append(opts, resource.WithNameFilter("ApplicationMaintenanceConfiguration"))
 
 	li := resource.NewGenericLateInitializer(opts...)
 	return li.LateInitialize(&tr.Spec.ForProvider, params)

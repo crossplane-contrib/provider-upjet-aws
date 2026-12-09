@@ -175,6 +175,9 @@ type ApplicationInitParameters struct {
 	// The application's configuration
 	ApplicationConfiguration []ApplicationConfigurationInitParameters `json:"applicationConfiguration,omitempty" tf:"application_configuration,omitempty"`
 
+	// Maintenance window configuration for a Flink-based application.
+	ApplicationMaintenanceConfiguration []ApplicationMaintenanceConfigurationInitParameters `json:"applicationMaintenanceConfiguration,omitempty" tf:"application_maintenance_configuration,omitempty"`
+
 	// The application's mode. Valid values are STREAMING, INTERACTIVE.
 	ApplicationMode *string `json:"applicationMode,omitempty" tf:"application_mode,omitempty"`
 
@@ -211,10 +214,35 @@ type ApplicationInitParameters struct {
 	Tags map[string]*string `json:"tags,omitempty" tf:"tags,omitempty"`
 }
 
+type ApplicationMaintenanceConfigurationInitParameters struct {
+
+	// Start time, in UTC, of the daily eight-hour maintenance window, in HH:MM 24-hour format.
+	ApplicationMaintenanceWindowStartTime *string `json:"applicationMaintenanceWindowStartTime,omitempty" tf:"application_maintenance_window_start_time,omitempty"`
+}
+
+type ApplicationMaintenanceConfigurationObservation struct {
+
+	// End time of the daily maintenance window.
+	ApplicationMaintenanceWindowEndTime *string `json:"applicationMaintenanceWindowEndTime,omitempty" tf:"application_maintenance_window_end_time,omitempty"`
+
+	// Start time, in UTC, of the daily eight-hour maintenance window, in HH:MM 24-hour format.
+	ApplicationMaintenanceWindowStartTime *string `json:"applicationMaintenanceWindowStartTime,omitempty" tf:"application_maintenance_window_start_time,omitempty"`
+}
+
+type ApplicationMaintenanceConfigurationParameters struct {
+
+	// Start time, in UTC, of the daily eight-hour maintenance window, in HH:MM 24-hour format.
+	// +kubebuilder:validation:Optional
+	ApplicationMaintenanceWindowStartTime *string `json:"applicationMaintenanceWindowStartTime" tf:"application_maintenance_window_start_time,omitempty"`
+}
+
 type ApplicationObservation struct {
 
 	// The application's configuration
 	ApplicationConfiguration []ApplicationConfigurationObservation `json:"applicationConfiguration,omitempty" tf:"application_configuration,omitempty"`
+
+	// Maintenance window configuration for a Flink-based application.
+	ApplicationMaintenanceConfiguration []ApplicationMaintenanceConfigurationObservation `json:"applicationMaintenanceConfiguration,omitempty" tf:"application_maintenance_configuration,omitempty"`
 
 	// The application's mode. Valid values are STREAMING, INTERACTIVE.
 	ApplicationMode *string `json:"applicationMode,omitempty" tf:"application_mode,omitempty"`
@@ -273,6 +301,10 @@ type ApplicationParameters struct {
 	// The application's configuration
 	// +kubebuilder:validation:Optional
 	ApplicationConfiguration []ApplicationConfigurationParameters `json:"applicationConfiguration,omitempty" tf:"application_configuration,omitempty"`
+
+	// Maintenance window configuration for a Flink-based application.
+	// +kubebuilder:validation:Optional
+	ApplicationMaintenanceConfiguration []ApplicationMaintenanceConfigurationParameters `json:"applicationMaintenanceConfiguration,omitempty" tf:"application_maintenance_configuration,omitempty"`
 
 	// The application's mode. Valid values are STREAMING, INTERACTIVE.
 	// +kubebuilder:validation:Optional
