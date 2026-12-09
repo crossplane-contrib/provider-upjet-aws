@@ -12,7 +12,8 @@ import (
 	xpresource "github.com/crossplane/crossplane-runtime/v2/pkg/resource"
 	resource "github.com/crossplane/upjet/v2/pkg/resource"
 	errors "github.com/pkg/errors"
-	common "github.com/upbound/provider-aws/v2/config/cluster/common"
+	common1 "github.com/upbound/provider-aws/v2/config/cluster/common"
+	common "github.com/upbound/provider-aws/v2/config/namespaced/common"
 	apisresolver "github.com/upbound/provider-aws/v2/internal/apis"
 	client "sigs.k8s.io/controller-runtime/pkg/client"
 )
@@ -65,6 +66,351 @@ func (mg *DataLakeSettings) ResolveReferences( // ResolveReferences of this Data
 	}
 	mg.Spec.InitProvider.Admins = reference.ToPtrValues(mrsp.ResolvedValues)
 	mg.Spec.InitProvider.AdminsRefs = mrsp.ResolvedReferences
+
+	return nil
+}
+
+// ResolveReferences of this OptIn.
+func (mg *OptIn) ResolveReferences(ctx context.Context, c client.Reader) error {
+	var m xpresource.Managed
+	var l xpresource.ManagedList
+	r := reference.NewAPINamespacedResolver(c, mg)
+
+	var rsp reference.NamespacedResolutionResponse
+	var err error
+
+	if mg.Spec.ForProvider.Principal != nil {
+		{
+			m, l, err = apisresolver.GetManagedResource("iam.aws.m.upbound.io", "v1beta1", "Role", "RoleList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Principal.DataLakePrincipalIdentifier),
+				Extract:      common.ARNExtractor(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.Principal.DataLakePrincipalIdentifierRef,
+				Selector:     mg.Spec.ForProvider.Principal.DataLakePrincipalIdentifierSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.Principal.DataLakePrincipalIdentifier")
+		}
+		mg.Spec.ForProvider.Principal.DataLakePrincipalIdentifier = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.Principal.DataLakePrincipalIdentifierRef = rsp.ResolvedReference
+
+	}
+	if mg.Spec.ForProvider.ResourceData != nil {
+		for i4 := 0; i4 < len(mg.Spec.ForProvider.ResourceData.DataLocation); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("lakeformation.aws.m.upbound.io", "v1beta1", "Resource", "ResourceList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ResourceData.DataLocation[i4].ResourceArn),
+					Extract:      resource.ExtractParamPath("arn", false),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.ResourceData.DataLocation[i4].ResourceArnRef,
+					Selector:     mg.Spec.ForProvider.ResourceData.DataLocation[i4].ResourceArnSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.ResourceData.DataLocation[i4].ResourceArn")
+			}
+			mg.Spec.ForProvider.ResourceData.DataLocation[i4].ResourceArn = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.ResourceData.DataLocation[i4].ResourceArnRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.ForProvider.ResourceData != nil {
+		if mg.Spec.ForProvider.ResourceData.Database != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("glue.aws.m.upbound.io", "v1beta1", "CatalogDatabase", "CatalogDatabaseList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ResourceData.Database.Name),
+					Extract:      reference.ExternalName(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.ResourceData.Database.NameRef,
+					Selector:     mg.Spec.ForProvider.ResourceData.Database.NameSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.ResourceData.Database.Name")
+			}
+			mg.Spec.ForProvider.ResourceData.Database.Name = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.ResourceData.Database.NameRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.ForProvider.ResourceData != nil {
+		if mg.Spec.ForProvider.ResourceData.Table != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("glue.aws.m.upbound.io", "v1beta1", "CatalogDatabase", "CatalogDatabaseList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ResourceData.Table.DatabaseName),
+					Extract:      reference.ExternalName(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.ResourceData.Table.DatabaseNameRef,
+					Selector:     mg.Spec.ForProvider.ResourceData.Table.DatabaseNameSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.ResourceData.Table.DatabaseName")
+			}
+			mg.Spec.ForProvider.ResourceData.Table.DatabaseName = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.ResourceData.Table.DatabaseNameRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.ForProvider.ResourceData != nil {
+		if mg.Spec.ForProvider.ResourceData.Table != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("glue.aws.m.upbound.io", "v1beta1", "CatalogTable", "CatalogTableList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ResourceData.Table.Name),
+					Extract:      reference.ExternalName(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.ResourceData.Table.NameRef,
+					Selector:     mg.Spec.ForProvider.ResourceData.Table.NameSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.ResourceData.Table.Name")
+			}
+			mg.Spec.ForProvider.ResourceData.Table.Name = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.ResourceData.Table.NameRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.ForProvider.ResourceData != nil {
+		if mg.Spec.ForProvider.ResourceData.TableWithColumns != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("glue.aws.m.upbound.io", "v1beta1", "CatalogDatabase", "CatalogDatabaseList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ResourceData.TableWithColumns.DatabaseName),
+					Extract:      reference.ExternalName(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.ResourceData.TableWithColumns.DatabaseNameRef,
+					Selector:     mg.Spec.ForProvider.ResourceData.TableWithColumns.DatabaseNameSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.ResourceData.TableWithColumns.DatabaseName")
+			}
+			mg.Spec.ForProvider.ResourceData.TableWithColumns.DatabaseName = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.ResourceData.TableWithColumns.DatabaseNameRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.ForProvider.ResourceData != nil {
+		if mg.Spec.ForProvider.ResourceData.TableWithColumns != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("glue.aws.m.upbound.io", "v1beta1", "CatalogTable", "CatalogTableList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ResourceData.TableWithColumns.Name),
+					Extract:      reference.ExternalName(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.ResourceData.TableWithColumns.NameRef,
+					Selector:     mg.Spec.ForProvider.ResourceData.TableWithColumns.NameSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.ResourceData.TableWithColumns.Name")
+			}
+			mg.Spec.ForProvider.ResourceData.TableWithColumns.Name = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.ResourceData.TableWithColumns.NameRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.InitProvider.Principal != nil {
+		{
+			m, l, err = apisresolver.GetManagedResource("iam.aws.m.upbound.io", "v1beta1", "Role", "RoleList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Principal.DataLakePrincipalIdentifier),
+				Extract:      common.ARNExtractor(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.Principal.DataLakePrincipalIdentifierRef,
+				Selector:     mg.Spec.InitProvider.Principal.DataLakePrincipalIdentifierSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.Principal.DataLakePrincipalIdentifier")
+		}
+		mg.Spec.InitProvider.Principal.DataLakePrincipalIdentifier = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.Principal.DataLakePrincipalIdentifierRef = rsp.ResolvedReference
+
+	}
+	if mg.Spec.InitProvider.ResourceData != nil {
+		for i4 := 0; i4 < len(mg.Spec.InitProvider.ResourceData.DataLocation); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("lakeformation.aws.m.upbound.io", "v1beta1", "Resource", "ResourceList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ResourceData.DataLocation[i4].ResourceArn),
+					Extract:      resource.ExtractParamPath("arn", false),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.ResourceData.DataLocation[i4].ResourceArnRef,
+					Selector:     mg.Spec.InitProvider.ResourceData.DataLocation[i4].ResourceArnSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.ResourceData.DataLocation[i4].ResourceArn")
+			}
+			mg.Spec.InitProvider.ResourceData.DataLocation[i4].ResourceArn = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.ResourceData.DataLocation[i4].ResourceArnRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.InitProvider.ResourceData != nil {
+		if mg.Spec.InitProvider.ResourceData.Database != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("glue.aws.m.upbound.io", "v1beta1", "CatalogDatabase", "CatalogDatabaseList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ResourceData.Database.Name),
+					Extract:      reference.ExternalName(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.ResourceData.Database.NameRef,
+					Selector:     mg.Spec.InitProvider.ResourceData.Database.NameSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.ResourceData.Database.Name")
+			}
+			mg.Spec.InitProvider.ResourceData.Database.Name = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.ResourceData.Database.NameRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.InitProvider.ResourceData != nil {
+		if mg.Spec.InitProvider.ResourceData.Table != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("glue.aws.m.upbound.io", "v1beta1", "CatalogDatabase", "CatalogDatabaseList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ResourceData.Table.DatabaseName),
+					Extract:      reference.ExternalName(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.ResourceData.Table.DatabaseNameRef,
+					Selector:     mg.Spec.InitProvider.ResourceData.Table.DatabaseNameSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.ResourceData.Table.DatabaseName")
+			}
+			mg.Spec.InitProvider.ResourceData.Table.DatabaseName = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.ResourceData.Table.DatabaseNameRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.InitProvider.ResourceData != nil {
+		if mg.Spec.InitProvider.ResourceData.Table != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("glue.aws.m.upbound.io", "v1beta1", "CatalogTable", "CatalogTableList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ResourceData.Table.Name),
+					Extract:      reference.ExternalName(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.ResourceData.Table.NameRef,
+					Selector:     mg.Spec.InitProvider.ResourceData.Table.NameSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.ResourceData.Table.Name")
+			}
+			mg.Spec.InitProvider.ResourceData.Table.Name = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.ResourceData.Table.NameRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.InitProvider.ResourceData != nil {
+		if mg.Spec.InitProvider.ResourceData.TableWithColumns != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("glue.aws.m.upbound.io", "v1beta1", "CatalogDatabase", "CatalogDatabaseList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ResourceData.TableWithColumns.DatabaseName),
+					Extract:      reference.ExternalName(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.ResourceData.TableWithColumns.DatabaseNameRef,
+					Selector:     mg.Spec.InitProvider.ResourceData.TableWithColumns.DatabaseNameSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.ResourceData.TableWithColumns.DatabaseName")
+			}
+			mg.Spec.InitProvider.ResourceData.TableWithColumns.DatabaseName = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.ResourceData.TableWithColumns.DatabaseNameRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.InitProvider.ResourceData != nil {
+		if mg.Spec.InitProvider.ResourceData.TableWithColumns != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("glue.aws.m.upbound.io", "v1beta1", "CatalogTable", "CatalogTableList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ResourceData.TableWithColumns.Name),
+					Extract:      reference.ExternalName(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.ResourceData.TableWithColumns.NameRef,
+					Selector:     mg.Spec.InitProvider.ResourceData.TableWithColumns.NameSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.ResourceData.TableWithColumns.Name")
+			}
+			mg.Spec.InitProvider.ResourceData.TableWithColumns.Name = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.ResourceData.TableWithColumns.NameRef = rsp.ResolvedReference
+
+		}
+	}
 
 	return nil
 }
@@ -230,7 +576,7 @@ func (mg *Resource) ResolveReferences(ctx context.Context, c client.Reader) erro
 
 		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
 			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.RoleArn),
-			Extract:      common.ARNExtractor(),
+			Extract:      common1.ARNExtractor(),
 			Namespace:    mg.GetNamespace(),
 			Reference:    mg.Spec.ForProvider.RoleArnRef,
 			Selector:     mg.Spec.ForProvider.RoleArnSelector,
@@ -250,7 +596,7 @@ func (mg *Resource) ResolveReferences(ctx context.Context, c client.Reader) erro
 
 		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
 			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.RoleArn),
-			Extract:      common.ARNExtractor(),
+			Extract:      common1.ARNExtractor(),
 			Namespace:    mg.GetNamespace(),
 			Reference:    mg.Spec.InitProvider.RoleArnRef,
 			Selector:     mg.Spec.InitProvider.RoleArnSelector,

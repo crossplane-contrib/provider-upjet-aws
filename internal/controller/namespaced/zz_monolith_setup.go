@@ -659,6 +659,7 @@ import (
 	replicaexternalkey "github.com/upbound/provider-aws/v2/internal/controller/namespaced/kms/replicaexternalkey"
 	replicakey "github.com/upbound/provider-aws/v2/internal/controller/namespaced/kms/replicakey"
 	datalakesettings "github.com/upbound/provider-aws/v2/internal/controller/namespaced/lakeformation/datalakesettings"
+	optin "github.com/upbound/provider-aws/v2/internal/controller/namespaced/lakeformation/optin"
 	permissions "github.com/upbound/provider-aws/v2/internal/controller/namespaced/lakeformation/permissions"
 	resourcelakeformation "github.com/upbound/provider-aws/v2/internal/controller/namespaced/lakeformation/resource"
 	aliaslambda "github.com/upbound/provider-aws/v2/internal/controller/namespaced/lambda/alias"
@@ -1750,6 +1751,7 @@ func Setup_monolith(mgr ctrl.Manager, o controller.Options) error {
 		replicaexternalkey.Setup,
 		replicakey.Setup,
 		datalakesettings.Setup,
+		optin.Setup,
 		permissions.Setup,
 		resourcelakeformation.Setup,
 		aliaslambda.Setup,
@@ -2847,6 +2849,7 @@ func SetupGated_monolith(mgr ctrl.Manager, o controller.Options) error {
 		replicaexternalkey.SetupGated,
 		replicakey.SetupGated,
 		datalakesettings.SetupGated,
+		optin.SetupGated,
 		permissions.SetupGated,
 		resourcelakeformation.SetupGated,
 		aliaslambda.SetupGated,
@@ -3943,6 +3946,7 @@ func SetupWebhookWithManager_monolith(mgr ctrl.Manager) error {
 		replicaexternalkey.SetupWebhookWithManager,
 		replicakey.SetupWebhookWithManager,
 		datalakesettings.SetupWebhookWithManager,
+		optin.SetupWebhookWithManager,
 		permissions.SetupWebhookWithManager,
 		resourcelakeformation.SetupWebhookWithManager,
 		aliaslambda.SetupWebhookWithManager,

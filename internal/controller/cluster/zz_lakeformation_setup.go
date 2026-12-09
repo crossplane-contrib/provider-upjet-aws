@@ -10,6 +10,7 @@ import (
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
 	datalakesettings "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/datalakesettings"
+	optin "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/optin"
 	permissions "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/permissions"
 	resource "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/resource"
 )
@@ -19,6 +20,7 @@ import (
 func Setup_lakeformation(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
 		datalakesettings.Setup,
+		optin.Setup,
 		permissions.Setup,
 		resource.Setup,
 	} {
@@ -34,6 +36,7 @@ func Setup_lakeformation(mgr ctrl.Manager, o controller.Options) error {
 func SetupGated_lakeformation(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
 		datalakesettings.SetupGated,
+		optin.SetupGated,
 		permissions.SetupGated,
 		resource.SetupGated,
 	} {
@@ -48,6 +51,7 @@ func SetupGated_lakeformation(mgr ctrl.Manager, o controller.Options) error {
 func SetupWebhookWithManager_lakeformation(mgr ctrl.Manager) error {
 	for _, setup := range []func(ctrl.Manager) error{
 		datalakesettings.SetupWebhookWithManager,
+		optin.SetupWebhookWithManager,
 		permissions.SetupWebhookWithManager,
 		resource.SetupWebhookWithManager,
 	} {

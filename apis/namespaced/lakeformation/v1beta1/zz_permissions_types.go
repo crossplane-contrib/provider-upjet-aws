@@ -13,151 +13,6 @@ import (
 	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
-type DataCellsFilterInitParameters struct {
-
-	// The name of the database.
-	DatabaseName *string `json:"databaseName,omitempty" tf:"database_name,omitempty"`
-
-	// The name of the data cells filter.
-	Name *string `json:"name,omitempty" tf:"name,omitempty"`
-
-	// The ID of the Data Catalog.
-	TableCatalogID *string `json:"tableCatalogId,omitempty" tf:"table_catalog_id,omitempty"`
-
-	// The name of the table.
-	TableName *string `json:"tableName,omitempty" tf:"table_name,omitempty"`
-}
-
-type DataCellsFilterObservation struct {
-
-	// The name of the database.
-	DatabaseName *string `json:"databaseName,omitempty" tf:"database_name,omitempty"`
-
-	// The name of the data cells filter.
-	Name *string `json:"name,omitempty" tf:"name,omitempty"`
-
-	// The ID of the Data Catalog.
-	TableCatalogID *string `json:"tableCatalogId,omitempty" tf:"table_catalog_id,omitempty"`
-
-	// The name of the table.
-	TableName *string `json:"tableName,omitempty" tf:"table_name,omitempty"`
-}
-
-type DataCellsFilterParameters struct {
-
-	// The name of the database.
-	// +kubebuilder:validation:Optional
-	DatabaseName *string `json:"databaseName" tf:"database_name,omitempty"`
-
-	// The name of the data cells filter.
-	// +kubebuilder:validation:Optional
-	Name *string `json:"name" tf:"name,omitempty"`
-
-	// The ID of the Data Catalog.
-	// +kubebuilder:validation:Optional
-	TableCatalogID *string `json:"tableCatalogId" tf:"table_catalog_id,omitempty"`
-
-	// The name of the table.
-	// +kubebuilder:validation:Optional
-	TableName *string `json:"tableName" tf:"table_name,omitempty"`
-}
-
-type DataLocationInitParameters struct {
-
-	// ARN that uniquely identifies the data location resource.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/namespaced/lakeformation/v1beta1.Resource
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("arn",false)
-	Arn *string `json:"arn,omitempty" tf:"arn,omitempty"`
-
-	// Reference to a Resource in lakeformation to populate arn.
-	// +kubebuilder:validation:Optional
-	ArnRef *v2.NamespacedReference `json:"arnRef,omitempty" tf:"-"`
-
-	// Selector for a Resource in lakeformation to populate arn.
-	// +kubebuilder:validation:Optional
-	ArnSelector *v2.NamespacedSelector `json:"arnSelector,omitempty" tf:"-"`
-
-	// Identifier for the Data Catalog where the location is registered with Lake Formation. By default, it is the account ID of the caller.
-	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
-}
-
-type DataLocationObservation struct {
-
-	// ARN that uniquely identifies the data location resource.
-	Arn *string `json:"arn,omitempty" tf:"arn,omitempty"`
-
-	// Identifier for the Data Catalog where the location is registered with Lake Formation. By default, it is the account ID of the caller.
-	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
-}
-
-type DataLocationParameters struct {
-
-	// ARN that uniquely identifies the data location resource.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/namespaced/lakeformation/v1beta1.Resource
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("arn",false)
-	// +kubebuilder:validation:Optional
-	Arn *string `json:"arn,omitempty" tf:"arn,omitempty"`
-
-	// Reference to a Resource in lakeformation to populate arn.
-	// +kubebuilder:validation:Optional
-	ArnRef *v2.NamespacedReference `json:"arnRef,omitempty" tf:"-"`
-
-	// Selector for a Resource in lakeformation to populate arn.
-	// +kubebuilder:validation:Optional
-	ArnSelector *v2.NamespacedSelector `json:"arnSelector,omitempty" tf:"-"`
-
-	// Identifier for the Data Catalog where the location is registered with Lake Formation. By default, it is the account ID of the caller.
-	// +kubebuilder:validation:Optional
-	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
-}
-
-type DatabaseInitParameters struct {
-
-	// Identifier for the Data Catalog. By default, it is the account ID of the caller.
-	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
-
-	// Name of the database resource. Unique to the Data Catalog.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/namespaced/glue/v1beta1.CatalogDatabase
-	Name *string `json:"name,omitempty" tf:"name,omitempty"`
-
-	// Reference to a CatalogDatabase in glue to populate name.
-	// +kubebuilder:validation:Optional
-	NameRef *v2.NamespacedReference `json:"nameRef,omitempty" tf:"-"`
-
-	// Selector for a CatalogDatabase in glue to populate name.
-	// +kubebuilder:validation:Optional
-	NameSelector *v2.NamespacedSelector `json:"nameSelector,omitempty" tf:"-"`
-}
-
-type DatabaseObservation struct {
-
-	// Identifier for the Data Catalog. By default, it is the account ID of the caller.
-	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
-
-	// Name of the database resource. Unique to the Data Catalog.
-	Name *string `json:"name,omitempty" tf:"name,omitempty"`
-}
-
-type DatabaseParameters struct {
-
-	// Identifier for the Data Catalog. By default, it is the account ID of the caller.
-	// +kubebuilder:validation:Optional
-	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
-
-	// Name of the database resource. Unique to the Data Catalog.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/namespaced/glue/v1beta1.CatalogDatabase
-	// +kubebuilder:validation:Optional
-	Name *string `json:"name,omitempty" tf:"name,omitempty"`
-
-	// Reference to a CatalogDatabase in glue to populate name.
-	// +kubebuilder:validation:Optional
-	NameRef *v2.NamespacedReference `json:"nameRef,omitempty" tf:"-"`
-
-	// Selector for a CatalogDatabase in glue to populate name.
-	// +kubebuilder:validation:Optional
-	NameSelector *v2.NamespacedSelector `json:"nameSelector,omitempty" tf:"-"`
-}
-
 type ExpressionInitParameters struct {
 
 	// The key-name of an LF-Tag.
@@ -190,7 +45,193 @@ type ExpressionParameters struct {
 	Values []*string `json:"values" tf:"values,omitempty"`
 }
 
-type LfTagInitParameters struct {
+type PermissionsDataCellsFilterInitParameters struct {
+
+	// The name of the database.
+	DatabaseName *string `json:"databaseName,omitempty" tf:"database_name,omitempty"`
+
+	// The name of the data cells filter.
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// The ID of the Data Catalog.
+	TableCatalogID *string `json:"tableCatalogId,omitempty" tf:"table_catalog_id,omitempty"`
+
+	// The name of the table.
+	TableName *string `json:"tableName,omitempty" tf:"table_name,omitempty"`
+}
+
+type PermissionsDataCellsFilterObservation struct {
+
+	// The name of the database.
+	DatabaseName *string `json:"databaseName,omitempty" tf:"database_name,omitempty"`
+
+	// The name of the data cells filter.
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// The ID of the Data Catalog.
+	TableCatalogID *string `json:"tableCatalogId,omitempty" tf:"table_catalog_id,omitempty"`
+
+	// The name of the table.
+	TableName *string `json:"tableName,omitempty" tf:"table_name,omitempty"`
+}
+
+type PermissionsDataCellsFilterParameters struct {
+
+	// The name of the database.
+	// +kubebuilder:validation:Optional
+	DatabaseName *string `json:"databaseName" tf:"database_name,omitempty"`
+
+	// The name of the data cells filter.
+	// +kubebuilder:validation:Optional
+	Name *string `json:"name" tf:"name,omitempty"`
+
+	// The ID of the Data Catalog.
+	// +kubebuilder:validation:Optional
+	TableCatalogID *string `json:"tableCatalogId" tf:"table_catalog_id,omitempty"`
+
+	// The name of the table.
+	// +kubebuilder:validation:Optional
+	TableName *string `json:"tableName" tf:"table_name,omitempty"`
+}
+
+type PermissionsDataLocationInitParameters struct {
+
+	// ARN that uniquely identifies the data location resource.
+	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/namespaced/lakeformation/v1beta1.Resource
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("arn",false)
+	Arn *string `json:"arn,omitempty" tf:"arn,omitempty"`
+
+	// Reference to a Resource in lakeformation to populate arn.
+	// +kubebuilder:validation:Optional
+	ArnRef *v2.NamespacedReference `json:"arnRef,omitempty" tf:"-"`
+
+	// Selector for a Resource in lakeformation to populate arn.
+	// +kubebuilder:validation:Optional
+	ArnSelector *v2.NamespacedSelector `json:"arnSelector,omitempty" tf:"-"`
+
+	// Identifier for the Data Catalog where the location is registered with Lake Formation. By default, it is the account ID of the caller.
+	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
+}
+
+type PermissionsDataLocationObservation struct {
+
+	// ARN that uniquely identifies the data location resource.
+	Arn *string `json:"arn,omitempty" tf:"arn,omitempty"`
+
+	// Identifier for the Data Catalog where the location is registered with Lake Formation. By default, it is the account ID of the caller.
+	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
+}
+
+type PermissionsDataLocationParameters struct {
+
+	// ARN that uniquely identifies the data location resource.
+	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/namespaced/lakeformation/v1beta1.Resource
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("arn",false)
+	// +kubebuilder:validation:Optional
+	Arn *string `json:"arn,omitempty" tf:"arn,omitempty"`
+
+	// Reference to a Resource in lakeformation to populate arn.
+	// +kubebuilder:validation:Optional
+	ArnRef *v2.NamespacedReference `json:"arnRef,omitempty" tf:"-"`
+
+	// Selector for a Resource in lakeformation to populate arn.
+	// +kubebuilder:validation:Optional
+	ArnSelector *v2.NamespacedSelector `json:"arnSelector,omitempty" tf:"-"`
+
+	// Identifier for the Data Catalog where the location is registered with Lake Formation. By default, it is the account ID of the caller.
+	// +kubebuilder:validation:Optional
+	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
+}
+
+type PermissionsDatabaseInitParameters struct {
+
+	// Identifier for the Data Catalog. By default, it is the account ID of the caller.
+	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
+
+	// Name of the database resource. Unique to the Data Catalog.
+	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/namespaced/glue/v1beta1.CatalogDatabase
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// Reference to a CatalogDatabase in glue to populate name.
+	// +kubebuilder:validation:Optional
+	NameRef *v2.NamespacedReference `json:"nameRef,omitempty" tf:"-"`
+
+	// Selector for a CatalogDatabase in glue to populate name.
+	// +kubebuilder:validation:Optional
+	NameSelector *v2.NamespacedSelector `json:"nameSelector,omitempty" tf:"-"`
+}
+
+type PermissionsDatabaseObservation struct {
+
+	// Identifier for the Data Catalog. By default, it is the account ID of the caller.
+	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
+
+	// Name of the database resource. Unique to the Data Catalog.
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+}
+
+type PermissionsDatabaseParameters struct {
+
+	// Identifier for the Data Catalog. By default, it is the account ID of the caller.
+	// +kubebuilder:validation:Optional
+	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
+
+	// Name of the database resource. Unique to the Data Catalog.
+	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/namespaced/glue/v1beta1.CatalogDatabase
+	// +kubebuilder:validation:Optional
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// Reference to a CatalogDatabase in glue to populate name.
+	// +kubebuilder:validation:Optional
+	NameRef *v2.NamespacedReference `json:"nameRef,omitempty" tf:"-"`
+
+	// Selector for a CatalogDatabase in glue to populate name.
+	// +kubebuilder:validation:Optional
+	NameSelector *v2.NamespacedSelector `json:"nameSelector,omitempty" tf:"-"`
+}
+
+type PermissionsInitParameters struct {
+
+	// Identifier for the Data Catalog. By default, the account ID. The Data Catalog is the persistent metadata store. It contains database definitions, table definitions, and other control information to manage your Lake Formation environment.
+	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
+
+	// Whether the permissions are to be granted for the Data Catalog. Defaults to false.
+	CatalogResource *bool `json:"catalogResource,omitempty" tf:"catalog_resource,omitempty"`
+
+	// Configuration block for a data cells filter resource. Detailed below.
+	DataCellsFilter *PermissionsDataCellsFilterInitParameters `json:"dataCellsFilter,omitempty" tf:"data_cells_filter,omitempty"`
+
+	// Configuration block for a data location resource. Detailed below.
+	DataLocation *PermissionsDataLocationInitParameters `json:"dataLocation,omitempty" tf:"data_location,omitempty"`
+
+	// Configuration block for a database resource. Detailed below.
+	Database *PermissionsDatabaseInitParameters `json:"database,omitempty" tf:"database,omitempty"`
+
+	// Configuration block for an LF-tag resource. Detailed below.
+	LfTag *PermissionsLfTagInitParameters `json:"lfTag,omitempty" tf:"lf_tag,omitempty"`
+
+	// Configuration block for an LF-tag policy resource. Detailed below.
+	LfTagPolicy *PermissionsLfTagPolicyInitParameters `json:"lfTagPolicy,omitempty" tf:"lf_tag_policy,omitempty"`
+
+	// List of permissions granted to the principal. Valid values may include ALL, ALTER, ASSOCIATE, CREATE_DATABASE, CREATE_TABLE, DATA_LOCATION_ACCESS, DELETE, DESCRIBE, DROP, INSERT, and SELECT. For details on each permission, see Lake Formation Permissions Reference.
+	// +listType=set
+	Permissions []*string `json:"permissions,omitempty" tf:"permissions,omitempty"`
+
+	// Subset of permissions which the principal can pass.
+	// +listType=set
+	PermissionsWithGrantOption []*string `json:"permissionsWithGrantOption,omitempty" tf:"permissions_with_grant_option,omitempty"`
+
+	// Principal to be granted the permissions on the resource. Supported principals include IAM_ALLOWED_PRINCIPALS (see Default Behavior and  above), IAM roles, users, groups, Federated Users, SAML groups and users, QuickSight groups, OUs, and organizations as well as AWS account IDs for cross-account permissions. For more information, see Lake Formation Permissions Reference.
+	Principal *string `json:"principal,omitempty" tf:"principal,omitempty"`
+
+	// Configuration block for a table resource. Detailed below.
+	Table *PermissionsTableInitParameters `json:"table,omitempty" tf:"table,omitempty"`
+
+	// Configuration block for a table with columns resource. Detailed below.
+	TableWithColumns *PermissionsTableWithColumnsInitParameters `json:"tableWithColumns,omitempty" tf:"table_with_columns,omitempty"`
+}
+
+type PermissionsLfTagInitParameters struct {
 
 	// Identifier for the Data Catalog. By default, it is the account ID of the caller.
 	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
@@ -203,7 +244,7 @@ type LfTagInitParameters struct {
 	Values []*string `json:"values,omitempty" tf:"values,omitempty"`
 }
 
-type LfTagObservation struct {
+type PermissionsLfTagObservation struct {
 
 	// Identifier for the Data Catalog. By default, it is the account ID of the caller.
 	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
@@ -216,7 +257,7 @@ type LfTagObservation struct {
 	Values []*string `json:"values,omitempty" tf:"values,omitempty"`
 }
 
-type LfTagParameters struct {
+type PermissionsLfTagParameters struct {
 
 	// Identifier for the Data Catalog. By default, it is the account ID of the caller.
 	// +kubebuilder:validation:Optional
@@ -232,7 +273,7 @@ type LfTagParameters struct {
 	Values []*string `json:"values" tf:"values,omitempty"`
 }
 
-type LfTagPolicyInitParameters struct {
+type PermissionsLfTagPolicyInitParameters struct {
 
 	// Identifier for the Data Catalog. By default, it is the account ID of the caller.
 	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
@@ -244,7 +285,7 @@ type LfTagPolicyInitParameters struct {
 	ResourceType *string `json:"resourceType,omitempty" tf:"resource_type,omitempty"`
 }
 
-type LfTagPolicyObservation struct {
+type PermissionsLfTagPolicyObservation struct {
 
 	// Identifier for the Data Catalog. By default, it is the account ID of the caller.
 	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
@@ -256,7 +297,7 @@ type LfTagPolicyObservation struct {
 	ResourceType *string `json:"resourceType,omitempty" tf:"resource_type,omitempty"`
 }
 
-type LfTagPolicyParameters struct {
+type PermissionsLfTagPolicyParameters struct {
 
 	// Identifier for the Data Catalog. By default, it is the account ID of the caller.
 	// +kubebuilder:validation:Optional
@@ -271,47 +312,6 @@ type LfTagPolicyParameters struct {
 	ResourceType *string `json:"resourceType" tf:"resource_type,omitempty"`
 }
 
-type PermissionsInitParameters struct {
-
-	// Identifier for the Data Catalog. By default, the account ID. The Data Catalog is the persistent metadata store. It contains database definitions, table definitions, and other control information to manage your Lake Formation environment.
-	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
-
-	// Whether the permissions are to be granted for the Data Catalog. Defaults to false.
-	CatalogResource *bool `json:"catalogResource,omitempty" tf:"catalog_resource,omitempty"`
-
-	// Configuration block for a data cells filter resource. Detailed below.
-	DataCellsFilter *DataCellsFilterInitParameters `json:"dataCellsFilter,omitempty" tf:"data_cells_filter,omitempty"`
-
-	// Configuration block for a data location resource. Detailed below.
-	DataLocation *DataLocationInitParameters `json:"dataLocation,omitempty" tf:"data_location,omitempty"`
-
-	// Configuration block for a database resource. Detailed below.
-	Database *DatabaseInitParameters `json:"database,omitempty" tf:"database,omitempty"`
-
-	// Configuration block for an LF-tag resource. Detailed below.
-	LfTag *LfTagInitParameters `json:"lfTag,omitempty" tf:"lf_tag,omitempty"`
-
-	// Configuration block for an LF-tag policy resource. Detailed below.
-	LfTagPolicy *LfTagPolicyInitParameters `json:"lfTagPolicy,omitempty" tf:"lf_tag_policy,omitempty"`
-
-	// List of permissions granted to the principal. Valid values may include ALL, ALTER, ASSOCIATE, CREATE_DATABASE, CREATE_TABLE, DATA_LOCATION_ACCESS, DELETE, DESCRIBE, DROP, INSERT, and SELECT. For details on each permission, see Lake Formation Permissions Reference.
-	// +listType=set
-	Permissions []*string `json:"permissions,omitempty" tf:"permissions,omitempty"`
-
-	// Subset of permissions which the principal can pass.
-	// +listType=set
-	PermissionsWithGrantOption []*string `json:"permissionsWithGrantOption,omitempty" tf:"permissions_with_grant_option,omitempty"`
-
-	// Principal to be granted the permissions on the resource. Supported principals include IAM_ALLOWED_PRINCIPALS (see Default Behavior and  above), IAM roles, users, groups, Federated Users, SAML groups and users, QuickSight groups, OUs, and organizations as well as AWS account IDs for cross-account permissions. For more information, see Lake Formation Permissions Reference.
-	Principal *string `json:"principal,omitempty" tf:"principal,omitempty"`
-
-	// Configuration block for a table resource. Detailed below.
-	Table *TableInitParameters `json:"table,omitempty" tf:"table,omitempty"`
-
-	// Configuration block for a table with columns resource. Detailed below.
-	TableWithColumns *TableWithColumnsInitParameters `json:"tableWithColumns,omitempty" tf:"table_with_columns,omitempty"`
-}
-
 type PermissionsObservation struct {
 
 	// Identifier for the Data Catalog. By default, the account ID. The Data Catalog is the persistent metadata store. It contains database definitions, table definitions, and other control information to manage your Lake Formation environment.
@@ -321,21 +321,21 @@ type PermissionsObservation struct {
 	CatalogResource *bool `json:"catalogResource,omitempty" tf:"catalog_resource,omitempty"`
 
 	// Configuration block for a data cells filter resource. Detailed below.
-	DataCellsFilter *DataCellsFilterObservation `json:"dataCellsFilter,omitempty" tf:"data_cells_filter,omitempty"`
+	DataCellsFilter *PermissionsDataCellsFilterObservation `json:"dataCellsFilter,omitempty" tf:"data_cells_filter,omitempty"`
 
 	// Configuration block for a data location resource. Detailed below.
-	DataLocation *DataLocationObservation `json:"dataLocation,omitempty" tf:"data_location,omitempty"`
+	DataLocation *PermissionsDataLocationObservation `json:"dataLocation,omitempty" tf:"data_location,omitempty"`
 
 	// Configuration block for a database resource. Detailed below.
-	Database *DatabaseObservation `json:"database,omitempty" tf:"database,omitempty"`
+	Database *PermissionsDatabaseObservation `json:"database,omitempty" tf:"database,omitempty"`
 
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
 	// Configuration block for an LF-tag resource. Detailed below.
-	LfTag *LfTagObservation `json:"lfTag,omitempty" tf:"lf_tag,omitempty"`
+	LfTag *PermissionsLfTagObservation `json:"lfTag,omitempty" tf:"lf_tag,omitempty"`
 
 	// Configuration block for an LF-tag policy resource. Detailed below.
-	LfTagPolicy *LfTagPolicyObservation `json:"lfTagPolicy,omitempty" tf:"lf_tag_policy,omitempty"`
+	LfTagPolicy *PermissionsLfTagPolicyObservation `json:"lfTagPolicy,omitempty" tf:"lf_tag_policy,omitempty"`
 
 	// List of permissions granted to the principal. Valid values may include ALL, ALTER, ASSOCIATE, CREATE_DATABASE, CREATE_TABLE, DATA_LOCATION_ACCESS, DELETE, DESCRIBE, DROP, INSERT, and SELECT. For details on each permission, see Lake Formation Permissions Reference.
 	// +listType=set
@@ -353,10 +353,10 @@ type PermissionsObservation struct {
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
 
 	// Configuration block for a table resource. Detailed below.
-	Table *TableObservation `json:"table,omitempty" tf:"table,omitempty"`
+	Table *PermissionsTableObservation `json:"table,omitempty" tf:"table,omitempty"`
 
 	// Configuration block for a table with columns resource. Detailed below.
-	TableWithColumns *TableWithColumnsObservation `json:"tableWithColumns,omitempty" tf:"table_with_columns,omitempty"`
+	TableWithColumns *PermissionsTableWithColumnsObservation `json:"tableWithColumns,omitempty" tf:"table_with_columns,omitempty"`
 }
 
 type PermissionsParameters struct {
@@ -371,23 +371,23 @@ type PermissionsParameters struct {
 
 	// Configuration block for a data cells filter resource. Detailed below.
 	// +kubebuilder:validation:Optional
-	DataCellsFilter *DataCellsFilterParameters `json:"dataCellsFilter,omitempty" tf:"data_cells_filter,omitempty"`
+	DataCellsFilter *PermissionsDataCellsFilterParameters `json:"dataCellsFilter,omitempty" tf:"data_cells_filter,omitempty"`
 
 	// Configuration block for a data location resource. Detailed below.
 	// +kubebuilder:validation:Optional
-	DataLocation *DataLocationParameters `json:"dataLocation,omitempty" tf:"data_location,omitempty"`
+	DataLocation *PermissionsDataLocationParameters `json:"dataLocation,omitempty" tf:"data_location,omitempty"`
 
 	// Configuration block for a database resource. Detailed below.
 	// +kubebuilder:validation:Optional
-	Database *DatabaseParameters `json:"database,omitempty" tf:"database,omitempty"`
+	Database *PermissionsDatabaseParameters `json:"database,omitempty" tf:"database,omitempty"`
 
 	// Configuration block for an LF-tag resource. Detailed below.
 	// +kubebuilder:validation:Optional
-	LfTag *LfTagParameters `json:"lfTag,omitempty" tf:"lf_tag,omitempty"`
+	LfTag *PermissionsLfTagParameters `json:"lfTag,omitempty" tf:"lf_tag,omitempty"`
 
 	// Configuration block for an LF-tag policy resource. Detailed below.
 	// +kubebuilder:validation:Optional
-	LfTagPolicy *LfTagPolicyParameters `json:"lfTagPolicy,omitempty" tf:"lf_tag_policy,omitempty"`
+	LfTagPolicy *PermissionsLfTagPolicyParameters `json:"lfTagPolicy,omitempty" tf:"lf_tag_policy,omitempty"`
 
 	// List of permissions granted to the principal. Valid values may include ALL, ALTER, ASSOCIATE, CREATE_DATABASE, CREATE_TABLE, DATA_LOCATION_ACCESS, DELETE, DESCRIBE, DROP, INSERT, and SELECT. For details on each permission, see Lake Formation Permissions Reference.
 	// +kubebuilder:validation:Optional
@@ -410,14 +410,14 @@ type PermissionsParameters struct {
 
 	// Configuration block for a table resource. Detailed below.
 	// +kubebuilder:validation:Optional
-	Table *TableParameters `json:"table,omitempty" tf:"table,omitempty"`
+	Table *PermissionsTableParameters `json:"table,omitempty" tf:"table,omitempty"`
 
 	// Configuration block for a table with columns resource. Detailed below.
 	// +kubebuilder:validation:Optional
-	TableWithColumns *TableWithColumnsParameters `json:"tableWithColumns,omitempty" tf:"table_with_columns,omitempty"`
+	TableWithColumns *PermissionsTableWithColumnsParameters `json:"tableWithColumns,omitempty" tf:"table_with_columns,omitempty"`
 }
 
-type TableInitParameters struct {
+type PermissionsTableInitParameters struct {
 
 	// Identifier for the Data Catalog. By default, it is the account ID of the caller.
 	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
@@ -432,7 +432,7 @@ type TableInitParameters struct {
 	Wildcard *bool `json:"wildcard,omitempty" tf:"wildcard,omitempty"`
 }
 
-type TableObservation struct {
+type PermissionsTableObservation struct {
 
 	// Identifier for the Data Catalog. By default, it is the account ID of the caller.
 	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
@@ -447,7 +447,7 @@ type TableObservation struct {
 	Wildcard *bool `json:"wildcard,omitempty" tf:"wildcard,omitempty"`
 }
 
-type TableParameters struct {
+type PermissionsTableParameters struct {
 
 	// Identifier for the Data Catalog. By default, it is the account ID of the caller.
 	// +kubebuilder:validation:Optional
@@ -466,7 +466,7 @@ type TableParameters struct {
 	Wildcard *bool `json:"wildcard,omitempty" tf:"wildcard,omitempty"`
 }
 
-type TableWithColumnsInitParameters struct {
+type PermissionsTableWithColumnsInitParameters struct {
 
 	// Identifier for the Data Catalog. By default, it is the account ID of the caller.
 	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
@@ -498,7 +498,7 @@ type TableWithColumnsInitParameters struct {
 	Wildcard *bool `json:"wildcard,omitempty" tf:"wildcard,omitempty"`
 }
 
-type TableWithColumnsObservation struct {
+type PermissionsTableWithColumnsObservation struct {
 
 	// Identifier for the Data Catalog. By default, it is the account ID of the caller.
 	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
@@ -521,7 +521,7 @@ type TableWithColumnsObservation struct {
 	Wildcard *bool `json:"wildcard,omitempty" tf:"wildcard,omitempty"`
 }
 
-type TableWithColumnsParameters struct {
+type PermissionsTableWithColumnsParameters struct {
 
 	// Identifier for the Data Catalog. By default, it is the account ID of the caller.
 	// +kubebuilder:validation:Optional
