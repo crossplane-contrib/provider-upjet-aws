@@ -157,4 +157,10 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 		r.AddSingletonListConversion("table_data[*].row_filter", "tableData[*].rowFilter")
 		r.AddSingletonListConversion("table_data[*].row_filter[*].all_rows_wildcard", "tableData[*].rowFilter[*].allRowsWildcard")
 	})
+	p.AddResourceConfigurator("aws_lakeformation_identity_center_configuration", func(r *config.Resource) {
+		// Read sends it as is; Terraform defaults it to the account ID only in Create.
+		r.TerraformResource.Schema["catalog_id"].Required = true
+		r.TerraformResource.Schema["catalog_id"].Computed = false
+		r.TerraformResource.Schema["catalog_id"].Optional = false
+	})
 }
