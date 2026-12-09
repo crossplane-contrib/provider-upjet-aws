@@ -283,6 +283,17 @@ cluster-admin.
 > ServiceAccount-only authentication is provided in
 > `examples/providerconfig/validating-admission-policy/`.
 
+A note on revocation: the provider caches the AWS credentials obtained for a
+`ProviderConfig` and refreshes them shortly before they expire (the STS
+default validity is 1 hour). Deleting the referenced `ServiceAccount`, or
+revoking the provider's `serviceaccounts/token` permission, therefore takes
+effect at the next credential refresh — within the lifetime of the
+already-issued STS credentials — rather than immediately. This mirrors the
+underlying AWS semantics: STS credentials that have already been issued are
+not invalidated by deleting the `ServiceAccount` either, with or without
+caching. Immediate revocation requires updating the IAM role's trust or
+permission policy on the AWS side.
+
 Compared to the other mechanisms: use `IRSA` or `PodIdentity` when all
 `ProviderConfig`s may share the provider pod's AWS identity; use `WebIdentity`
 with the `ServiceAccount` token source when each team or namespace needs its
