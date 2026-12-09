@@ -13,6 +13,9 @@ func (tr *DataCellsFilter) Hub() {}
 func (tr *DataLakeSettings) Hub() {}
 
 // Hub marks this type as a conversion hub.
+func (tr *IdentityCenterConfiguration) Hub() {}
+
+// Hub marks this type as a conversion hub.
 func (tr *LFTag) Hub() {}
 
 // Hub marks this type as a conversion hub.
