@@ -6,6 +6,8 @@ package lakeformation
 
 import (
 	"github.com/crossplane/upjet/v2/pkg/config"
+
+	"github.com/upbound/provider-aws/v2/config/cluster/common"
 )
 
 // Configure adds configurations for the lakeformation group.
@@ -18,5 +20,41 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 	p.AddResourceConfigurator("aws_lakeformation_permissions", func(r *config.Resource) {
 		delete(r.References, "principal")
 		delete(r.References, "table_with_columns.database_name")
+	})
+	p.AddResourceConfigurator("aws_lakeformation_opt_in", func(r *config.Resource) {
+		// Terraform requires it through a block validator, which upjet does not run.
+		r.TerraformResource.Schema["principal"].Required = true
+		r.TerraformResource.Schema["principal"].Computed = false
+		r.TerraformResource.Schema["principal"].Optional = false
+		r.References["principal.data_lake_principal_identifier"] = config.Reference{
+			TerraformName: "aws_iam_role",
+			Extractor:     common.PathARNExtractor,
+		}
+		r.References["resource_data.database.name"] = config.Reference{
+			TerraformName: "aws_glue_catalog_database",
+		}
+		r.References["resource_data.table.database_name"] = config.Reference{
+			TerraformName: "aws_glue_catalog_database",
+		}
+		r.References["resource_data.table.name"] = config.Reference{
+			TerraformName: "aws_glue_catalog_table",
+		}
+		r.References["resource_data.table_with_columns.database_name"] = config.Reference{
+			TerraformName: "aws_glue_catalog_database",
+		}
+		r.References["resource_data.table_with_columns.name"] = config.Reference{
+			TerraformName: "aws_glue_catalog_table",
+		}
+		r.References["resource_data.data_location.resource_arn"] = config.Reference{
+			TerraformName: "aws_lakeformation_resource",
+			Extractor:     `github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("arn",false)`,
+		}
+		r.AddSingletonListConversion("principal", "principal")
+		r.AddSingletonListConversion("resource_data", "resourceData")
+		r.AddSingletonListConversion("resource_data[*].database", "resourceData[*].database")
+		r.AddSingletonListConversion("resource_data[*].lf_tag", "resourceData[*].lfTag")
+		r.AddSingletonListConversion("resource_data[*].table", "resourceData[*].table")
+		r.AddSingletonListConversion("resource_data[*].table_with_columns", "resourceData[*].tableWithColumns")
+		r.AddSingletonListConversion("resource_data[*].table_with_columns[*].column_wildcard", "resourceData[*].tableWithColumns[*].columnWildcard")
 	})
 }

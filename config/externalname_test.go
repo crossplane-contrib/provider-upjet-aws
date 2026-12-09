@@ -8,6 +8,7 @@ import (
 	"context"
 	"testing"
 
+	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
 	"github.com/google/go-cmp/cmp"
 )
 
@@ -303,6 +304,191 @@ func TestGlueCatalogTableOptimizerExternalName(t *testing.T) {
 			t.Errorf("GetIDFn() = %q, want empty: the resource has no id attribute", id)
 		}
 	})
+}
+
+func TestLakeFormationOptInExternalName(t *testing.T) {
+	e := TerraformPluginFrameworkExternalNameConfigs["aws_lakeformation_opt_in"]
+	principal := []any{map[string]any{"data_lake_principal_identifier": "arn:aws:iam::123456789012:role/example"}}
+	state := func(resourceData map[string]any) map[string]any {
+		return map[string]any{
+			"principal":     principal,
+			"resource_data": []any{resourceData},
+		}
+	}
+	tfState := state(map[string]any{
+		"database": []any{map[string]any{"catalog_id": "123456789012", "name": "example_db"}},
+	})
+
+	cases := map[string]struct {
+		tfState  map[string]any
+		wantName string
+		wantErr  bool
+	}{
+		"Database": {
+			tfState:  tfState,
+			wantName: "arn:aws:iam::123456789012:role/example,database,123456789012,example_db",
+		},
+		"DataLocation": {
+			tfState: state(map[string]any{
+				"data_location": []any{map[string]any{"catalog_id": "123456789012", "resource_arn": "arn:aws:s3:::example-bucket"}},
+			}),
+			wantName: "arn:aws:iam::123456789012:role/example,data_location,123456789012,arn:aws:s3:::example-bucket",
+		},
+		"LFTagValuesSorted": {
+			tfState: state(map[string]any{
+				"lf_tag": []any{map[string]any{"catalog_id": "123456789012", "key": "team", "values": []any{"b", "a"}}},
+			}),
+			wantName: "arn:aws:iam::123456789012:role/example,lf_tag,123456789012,team,a|b",
+		},
+		"TableWildcard": {
+			tfState: state(map[string]any{
+				"table": []any{map[string]any{"catalog_id": "123456789012", "database_name": "example_db", "wildcard": true}},
+			}),
+			wantName: "arn:aws:iam::123456789012:role/example,table,123456789012,example_db,,true",
+		},
+		"MissingPrincipal": {
+			tfState: map[string]any{
+				"resource_data": []any{map[string]any{
+					"database": []any{map[string]any{"catalog_id": "123456789012", "name": "example_db"}},
+				}},
+			},
+			wantErr: true,
+		},
+		"EmptyResourceData": {
+			tfState: map[string]any{"principal": principal, "resource_data": []any{}},
+			wantErr: true,
+		},
+		"NoKnownVariant": {
+			tfState: state(map[string]any{"database": []any{}}),
+			wantErr: true,
+		},
+		"EmptyPrincipalIdentifier": {
+			tfState: map[string]any{
+				"principal": []any{map[string]any{"data_lake_principal_identifier": ""}},
+				"resource_data": []any{map[string]any{
+					"database": []any{map[string]any{"catalog_id": "123456789012", "name": "example_db"}},
+				}},
+			},
+			wantErr: true,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			got, err := e.GetExternalNameFn(tc.tfState)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatalf("GetExternalNameFn() error = nil, want error")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("GetExternalNameFn() error = %v, want nil", err)
+			}
+			if got != tc.wantName {
+				t.Errorf("GetExternalNameFn() = %q, want %q", got, tc.wantName)
+			}
+		})
+	}
+
+	t.Run("NoIDInState", func(t *testing.T) {
+		id, err := e.GetIDFn(context.Background(), "arn:aws:iam::123456789012:role/example,database,123456789012,example_db", tfState, nil)
+		if err != nil {
+			t.Fatalf("GetIDFn() error = %v, want nil", err)
+		}
+		if id != "" {
+			t.Errorf("GetIDFn() = %q, want empty: the resource has no id attribute", id)
+		}
+	})
+}
+
+func TestLakeFormationOptInExternalNameObserveShape(t *testing.T) {
+	e := TerraformPluginFrameworkExternalNameConfigs["aws_lakeformation_opt_in"]
+	principal := func() []any {
+		return []any{map[string]any{"data_lake_principal_identifier": "arn:aws:iam::123456789012:role/example"}}
+	}
+
+	cases := map[string]struct {
+		tfState  map[string]any
+		wantName string
+	}{
+		"Database": {
+			tfState: map[string]any{
+				"principal": principal(),
+				"resource_data": []any{map[string]any{
+					"database": []any{map[string]any{"catalog_id": "123456789012", "name": "example_db"}},
+				}},
+			},
+			wantName: "arn:aws:iam::123456789012:role/example,database,123456789012,example_db",
+		},
+		"DataLocation": {
+			tfState: map[string]any{
+				"principal": principal(),
+				"resource_data": []any{map[string]any{
+					"data_location": []any{map[string]any{"catalog_id": "123456789012", "resource_arn": "arn:aws:s3:::example-bucket"}},
+				}},
+			},
+			wantName: "arn:aws:iam::123456789012:role/example,data_location,123456789012,arn:aws:s3:::example-bucket",
+		},
+		"LFTag": {
+			tfState: map[string]any{
+				"principal": principal(),
+				"resource_data": []any{map[string]any{
+					"lf_tag": []any{map[string]any{"catalog_id": "123456789012", "key": "team", "values": []any{"b", "a"}}},
+				}},
+			},
+			wantName: "arn:aws:iam::123456789012:role/example,lf_tag,123456789012,team,a|b",
+		},
+		"TableWithColumns": {
+			tfState: map[string]any{
+				"principal": principal(),
+				"resource_data": []any{map[string]any{
+					"table_with_columns": []any{map[string]any{
+						"catalog_id":      "123456789012",
+						"database_name":   "example_db",
+						"name":            "example_table",
+						"column_names":    []any{"b", "a"},
+						"column_wildcard": []any{},
+					}},
+				}},
+			},
+			wantName: "arn:aws:iam::123456789012:role/example,table_with_columns,123456789012,example_db,example_table,a|b",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			observed := lakeformationOptInObserveState(t, tc.tfState)
+			got, err := e.GetExternalNameFn(observed)
+			if err != nil {
+				t.Fatalf("GetExternalNameFn() error = %v, want nil", err)
+			}
+			if got != tc.wantName {
+				t.Errorf("GetExternalNameFn() = %q, want %q", got, tc.wantName)
+			}
+		})
+	}
+}
+
+func lakeformationOptInObserveState(t *testing.T, tfState map[string]any) map[string]any {
+	t.Helper()
+	r := ujconfig.DefaultResource("aws_lakeformation_opt_in", nil, nil, nil)
+	r.AddSingletonListConversion("principal", "principal")
+	r.AddSingletonListConversion("resource_data", "resourceData")
+	r.AddSingletonListConversion("resource_data[*].database", "resourceData[*].database")
+	r.AddSingletonListConversion("resource_data[*].lf_tag", "resourceData[*].lfTag")
+	r.AddSingletonListConversion("resource_data[*].table", "resourceData[*].table")
+	r.AddSingletonListConversion("resource_data[*].table_with_columns", "resourceData[*].tableWithColumns")
+	r.AddSingletonListConversion("resource_data[*].table_with_columns[*].column_wildcard", "resourceData[*].tableWithColumns[*].columnWildcard")
+	r.TerraformConversions = []ujconfig.TerraformConversion{ujconfig.NewTFSingletonConversion()}
+	observed, err := r.ApplyTFConversions(tfState, ujconfig.FromTerraform)
+	if err != nil {
+		t.Fatalf("ApplyTFConversions() error = %v", err)
+	}
+	if _, ok := observed["principal"].(map[string]any); !ok {
+		t.Fatalf("principal is %T after the conversion, want map[string]any", observed["principal"])
+	}
+	return observed
 }
 
 func TestOpensearchAuthorizeVPCEndpointAccess(t *testing.T) {

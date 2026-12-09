@@ -8,6 +8,8 @@ import (
 	"context"
 	"fmt"
 	"hash/crc32"
+	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/crossplane/crossplane-runtime/v2/pkg/errors"
@@ -237,6 +239,12 @@ var TerraformPluginFrameworkExternalNameConfigs = map[string]config.ExternalName
 	//
 	// single MSK SCRAM secret associations can be imported using cluster_arn and secret_arn, separated by a comma (,)
 	"aws_msk_single_scram_secret_association": config.TemplatedStringAsIdentifier("", "{{ .parameters.cluster_arn }},{{ .parameters.secret_arn }}"),
+
+	// lakeformation
+	//
+	// No import. Framework resource without an id attribute; the external name
+	// is "<principal>,<resource type>,<resource fields...>" built from the state.
+	"aws_lakeformation_opt_in": lakeformationOptIn(),
 
 	// lambda
 	//
@@ -4301,6 +4309,101 @@ func glueCatalogTableOptimizer() config.ExternalName {
 	// Keep the identifier fields of the previous templated configuration so
 	// that the generated CRD validation does not change.
 	e.IdentifierFields = []string{"catalog_id", "database_name"}
+	return e
+}
+
+const (
+	lakeformationOptInCatalogID    = "catalog_id"
+	lakeformationOptInDatabaseName = "database_name"
+	lakeformationOptInName         = "name"
+)
+
+var lakeformationOptInVariants = []struct {
+	name   string
+	fields []string
+}{
+	{name: "catalog", fields: []string{"id"}},
+	{name: "data_cells_filter", fields: []string{"table_catalog_id", lakeformationOptInDatabaseName, "table_name", lakeformationOptInName}},
+	{name: "data_location", fields: []string{lakeformationOptInCatalogID, "resource_arn"}},
+	{name: "database", fields: []string{lakeformationOptInCatalogID, lakeformationOptInName}},
+	{name: "lf_tag", fields: []string{lakeformationOptInCatalogID, "key", "values"}},
+	{name: "lf_tag_expression", fields: []string{lakeformationOptInCatalogID, lakeformationOptInName}},
+	{name: "lf_tag_policy", fields: []string{lakeformationOptInCatalogID, "resource_type", "expression_name", "expression"}},
+	{name: "table", fields: []string{lakeformationOptInCatalogID, lakeformationOptInDatabaseName, lakeformationOptInName, "wildcard"}},
+	{name: "table_with_columns", fields: []string{lakeformationOptInCatalogID, lakeformationOptInDatabaseName, lakeformationOptInName, "column_names"}},
+}
+
+func lakeformationOptInValue(v any) string {
+	switch t := v.(type) {
+	case nil:
+		return ""
+	case string:
+		return t
+	case bool:
+		return strconv.FormatBool(t)
+	case []any:
+		strs := make([]string, len(t))
+		for i, el := range t {
+			strs[i] = lakeformationOptInValue(el)
+		}
+		sort.Strings(strs)
+		return strings.Join(strs, "|")
+	default:
+		return fmt.Sprintf("%v", t)
+	}
+}
+
+// lakeformationOptInFirstBlock reads a block from list-shaped (create) or embedded-object (observe) state.
+func lakeformationOptInFirstBlock(v any) (map[string]any, bool) {
+	switch t := v.(type) {
+	case map[string]any:
+		return t, t != nil
+	case []any:
+		if len(t) == 0 {
+			return nil, false
+		}
+		block, ok := t[0].(map[string]any)
+		return block, ok
+	default:
+		return nil, false
+	}
+}
+
+// lakeformationOptIn handles the external-name of the aws_lakeformation_opt_in
+// resource, built as "<principal>,<resource type>,<resource fields...>" from
+// the Terraform state because the resource has no "id" attribute.
+func lakeformationOptIn() config.ExternalName {
+	e := config.IdentifierFromProvider
+	e.GetIDFn = func(_ context.Context, _ string, _ map[string]any, _ map[string]any) (string, error) {
+		return "", nil
+	}
+	e.GetExternalNameFn = func(tfstate map[string]any) (string, error) {
+		principal, ok := lakeformationOptInFirstBlock(tfstate["principal"])
+		if !ok {
+			return "", errors.New("cannot find principal in the Terraform state")
+		}
+		identifier, _ := principal["data_lake_principal_identifier"].(string)
+		if identifier == "" {
+			return "", errors.New("cannot find principal.data_lake_principal_identifier in the Terraform state")
+		}
+		rd, ok := lakeformationOptInFirstBlock(tfstate["resource_data"])
+		if !ok {
+			return "", errors.New("cannot find resource_data in the Terraform state")
+		}
+		for _, variant := range lakeformationOptInVariants {
+			block, ok := lakeformationOptInFirstBlock(rd[variant.name])
+			if !ok {
+				continue
+			}
+			parts := make([]string, 0, len(variant.fields)+2)
+			parts = append(parts, identifier, variant.name)
+			for _, f := range variant.fields {
+				parts = append(parts, lakeformationOptInValue(block[f]))
+			}
+			return strings.Join(parts, ","), nil
+		}
+		return "", errors.New("cannot find a known resource_data variant in the Terraform state")
+	}
 	return e
 }
 
