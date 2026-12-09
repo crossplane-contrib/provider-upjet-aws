@@ -37,5 +37,12 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 		// Application doesn't change. Fewer objects need a migration if upstream
 		// adds the setting in another shape.
 		r.LateInitializer.IgnoredFields = append(r.LateInitializer.IgnoredFields, "application_configuration.application_system_rollback_configuration")
+		// application_maintenance_configuration exists only in the upbound fork
+		// too. AWS reports a default window for every Flink application, so the
+		// block is not late-initialized.
+		r.MetaResource.ArgumentDocs["application_maintenance_configuration"] = "- (Optional) Maintenance window configuration for a Flink-based application."
+		r.MetaResource.ArgumentDocs["application_maintenance_configuration.application_maintenance_window_start_time"] = "- (Required) Start time, in UTC, of the daily eight-hour maintenance window, in HH:MM 24-hour format."
+		r.MetaResource.ArgumentDocs["application_maintenance_configuration.application_maintenance_window_end_time"] = "- End time of the daily maintenance window."
+		r.LateInitializer.IgnoredFields = append(r.LateInitializer.IgnoredFields, "application_maintenance_configuration")
 	})
 }

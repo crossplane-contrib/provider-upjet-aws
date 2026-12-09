@@ -1324,6 +1324,17 @@ spec:
                           type: array
                       type: object
                     type: array
+                  applicationMaintenanceConfiguration:
+                    description: Maintenance window configuration for a Flink-based
+                      application.
+                    items:
+                      properties:
+                        applicationMaintenanceWindowStartTime:
+                          description: Start time, in UTC, of the daily eight-hour
+                            maintenance window, in HH:MM 24-hour format.
+                          type: string
+                      type: object
+                    type: array
                   applicationMode:
                     description: The application's mode. Valid values are STREAMING,
                       INTERACTIVE.
@@ -2784,6 +2795,17 @@ spec:
                           type: array
                       type: object
                     type: array
+                  applicationMaintenanceConfiguration:
+                    description: Maintenance window configuration for a Flink-based
+                      application.
+                    items:
+                      properties:
+                        applicationMaintenanceWindowStartTime:
+                          description: Start time, in UTC, of the daily eight-hour
+                            maintenance window, in HH:MM 24-hour format.
+                          type: string
+                      type: object
+                    type: array
                   applicationMode:
                     description: The application's mode. Valid values are STREAMING,
                       INTERACTIVE.
@@ -3717,6 +3739,20 @@ spec:
                                 type: string
                             type: object
                           type: array
+                      type: object
+                    type: array
+                  applicationMaintenanceConfiguration:
+                    description: Maintenance window configuration for a Flink-based
+                      application.
+                    items:
+                      properties:
+                        applicationMaintenanceWindowEndTime:
+                          description: End time of the daily maintenance window.
+                          type: string
+                        applicationMaintenanceWindowStartTime:
+                          description: Start time, in UTC, of the daily eight-hour
+                            maintenance window, in HH:MM 24-hour format.
+                          type: string
                       type: object
                     type: array
                   applicationMode:
@@ -5061,6 +5097,15 @@ spec:
                                 type: object
                             type: object
                         type: object
+                    type: object
+                  applicationMaintenanceConfiguration:
+                    description: Maintenance window configuration for a Flink-based
+                      application.
+                    properties:
+                      applicationMaintenanceWindowStartTime:
+                        description: Start time, in UTC, of the daily eight-hour maintenance
+                          window, in HH:MM 24-hour format.
+                        type: string
                     type: object
                   applicationMode:
                     description: Application's mode. Valid values are STREAMING, INTERACTIVE.
@@ -6413,6 +6458,15 @@ spec:
                             type: object
                         type: object
                     type: object
+                  applicationMaintenanceConfiguration:
+                    description: Maintenance window configuration for a Flink-based
+                      application.
+                    properties:
+                      applicationMaintenanceWindowStartTime:
+                        description: Start time, in UTC, of the daily eight-hour maintenance
+                          window, in HH:MM 24-hour format.
+                        type: string
+                    type: object
                   applicationMode:
                     description: Application's mode. Valid values are STREAMING, INTERACTIVE.
                     type: string
@@ -7246,6 +7300,18 @@ spec:
                             description: Identifier of the VPC.
                             type: string
                         type: object
+                    type: object
+                  applicationMaintenanceConfiguration:
+                    description: Maintenance window configuration for a Flink-based
+                      application.
+                    properties:
+                      applicationMaintenanceWindowEndTime:
+                        description: End time of the daily maintenance window.
+                        type: string
+                      applicationMaintenanceWindowStartTime:
+                        description: Start time, in UTC, of the daily eight-hour maintenance
+                          window, in HH:MM 24-hour format.
+                        type: string
                     type: object
                   applicationMode:
                     description: Application's mode. Valid values are STREAMING, INTERACTIVE.
