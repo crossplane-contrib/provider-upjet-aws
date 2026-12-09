@@ -242,6 +242,8 @@ var TerraformPluginFrameworkExternalNameConfigs = map[string]config.ExternalName
 
 	// lakeformation
 	//
+	// Imported using database_name,name,table_catalog_id,table_name
+	"aws_lakeformation_data_cells_filter": config.TemplatedStringAsIdentifier("", "{{ (index .parameters.table_data 0).database_name }},{{ (index .parameters.table_data 0).name }},{{ (index .parameters.table_data 0).table_catalog_id }},{{ (index .parameters.table_data 0).table_name }}"),
 	// Imported using name,catalog_id. Framework resource without an id attribute;
 	// the external name is name and catalog_id comes from spec.
 	"aws_lakeformation_lf_tag_expression": frameworkParameterAsIdentifier("name"),

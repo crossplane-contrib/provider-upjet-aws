@@ -141,4 +141,20 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 			Extractor:     `github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("key",false)`,
 		}
 	})
+	p.AddResourceConfigurator("aws_lakeformation_data_cells_filter", func(r *config.Resource) {
+		// Terraform requires it through a block validator, which upjet does not run.
+		r.TerraformResource.Schema["table_data"].Required = true
+		r.TerraformResource.Schema["table_data"].Computed = false
+		r.TerraformResource.Schema["table_data"].Optional = false
+		r.References["table_data.database_name"] = config.Reference{
+			TerraformName: "aws_glue_catalog_database",
+		}
+		r.References["table_data.table_name"] = config.Reference{
+			TerraformName: "aws_glue_catalog_table",
+		}
+		r.AddSingletonListConversion("table_data", "tableData")
+		r.AddSingletonListConversion("table_data[*].column_wildcard", "tableData[*].columnWildcard")
+		r.AddSingletonListConversion("table_data[*].row_filter", "tableData[*].rowFilter")
+		r.AddSingletonListConversion("table_data[*].row_filter[*].all_rows_wildcard", "tableData[*].rowFilter[*].allRowsWildcard")
+	})
 }

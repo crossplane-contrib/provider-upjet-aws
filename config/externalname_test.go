@@ -511,6 +511,44 @@ func TestLakeFormationLFTagExternalName(t *testing.T) {
 	}
 }
 
+func TestLakeFormationDataCellsFilterExternalName(t *testing.T) {
+	e := TerraformPluginFrameworkExternalNameConfigs["aws_lakeformation_data_cells_filter"]
+
+	cases := map[string]struct {
+		parameters map[string]any
+		id         string
+	}{
+		"Filter": {
+			parameters: map[string]any{"table_data": []any{map[string]any{
+				"database_name":    "sales",
+				"name":             "eu_rows",
+				"table_catalog_id": "123456789012",
+				"table_name":       "orders",
+			}}},
+			id: "sales,eu_rows,123456789012,orders",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			id, err := e.GetIDFn(context.Background(), "ignored", tc.parameters, nil)
+			if err != nil {
+				t.Fatalf("GetIDFn() error = %v, want nil", err)
+			}
+			if id != tc.id {
+				t.Errorf("GetIDFn() = %q, want %q", id, tc.id)
+			}
+			got, err := e.GetExternalNameFn(map[string]any{"id": tc.id})
+			if err != nil {
+				t.Fatalf("GetExternalNameFn() error = %v, want nil", err)
+			}
+			if got != tc.id {
+				t.Errorf("GetExternalNameFn() = %q, want %q", got, tc.id)
+			}
+		})
+	}
+}
+
 func TestLakeFormationResourceLFTagExternalName(t *testing.T) {
 	e := TerraformPluginFrameworkExternalNameConfigs["aws_lakeformation_resource_lf_tag"]
 
