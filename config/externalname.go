@@ -242,6 +242,9 @@ var TerraformPluginFrameworkExternalNameConfigs = map[string]config.ExternalName
 
 	// lakeformation
 	//
+	// Imported using name,catalog_id. Framework resource without an id attribute;
+	// the external name is name and catalog_id comes from spec.
+	"aws_lakeformation_lf_tag_expression": frameworkParameterAsIdentifier("name"),
 	// No import. Framework resource without an id attribute; the external name
 	// is "<principal>,<resource type>,<resource fields...>" built from the state.
 	"aws_lakeformation_opt_in": lakeformationOptIn(),

@@ -127,4 +127,18 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 		r.AddSingletonListConversion("table_with_columns", "tableWithColumns")
 		r.AddSingletonListConversion("table_with_columns[*].column_wildcard", "tableWithColumns[*].columnWildcard")
 	})
+	p.AddResourceConfigurator("aws_lakeformation_lf_tag_expression", func(r *config.Resource) {
+		// Read sends it as is; Terraform defaults it to the account ID only in Create.
+		r.TerraformResource.Schema["catalog_id"].Required = true
+		r.TerraformResource.Schema["catalog_id"].Computed = false
+		r.TerraformResource.Schema["catalog_id"].Optional = false
+		// Terraform requires it through a block validator, which upjet does not run.
+		r.TerraformResource.Schema["expression"].Required = true
+		r.TerraformResource.Schema["expression"].Computed = false
+		r.TerraformResource.Schema["expression"].Optional = false
+		r.References["expression.tag_key"] = config.Reference{
+			TerraformName: "aws_lakeformation_lf_tag",
+			Extractor:     `github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("key",false)`,
+		}
+	})
 }

@@ -50,6 +50,7 @@ func GetProviderNamespaced(_ context.Context, fwProvider fwprovider.Provider, sd
 		ResourceConfigurator(),
 		NamePrefixRemoval(),
 		DocumentationForTags(),
+		ExampleRemoval(),
 		injectPluginFrameworkCustomStateEmptyCheck(),
 	}
 	if !skipDefaultTags {
