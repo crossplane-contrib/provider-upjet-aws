@@ -245,6 +245,8 @@ var TerraformPluginFrameworkExternalNameConfigs = map[string]config.ExternalName
 	// No import. Framework resource without an id attribute; the external name
 	// is "<principal>,<resource type>,<resource fields...>" built from the state.
 	"aws_lakeformation_opt_in": lakeformationOptIn(),
+	// No import. The id is a hash of the create input; Read uses only the parameters.
+	"aws_lakeformation_resource_lf_tag": frameworkComputedIdentifierReadByParameters("id", "0"),
 
 	// lambda
 	//
@@ -4576,6 +4578,22 @@ func bedrockUseCaseForModelAccess() config.ExternalName {
 	e := config.IdentifierFromProvider
 	e.GetExternalNameFn = func(_ map[string]any) (string, error) {
 		return "use-case-for-model-access", nil
+	}
+	return e
+}
+
+// frameworkComputedIdentifierReadByParameters is
+// config.FrameworkResourceWithComputedIdentifier for resources whose Read
+// ignores the identifier, so an existing resource is found with the placeholder.
+func frameworkComputedIdentifierReadByParameters(identifier, placeholder string) config.ExternalName {
+	e := config.FrameworkResourceWithComputedIdentifier(identifier, placeholder)
+	e.GetExternalNameFn = func(tfState map[string]any) (string, error) {
+		if id, ok := tfState[identifier]; ok {
+			if idStr := fmt.Sprintf("%v", id); idStr != "" {
+				return idStr, nil
+			}
+		}
+		return "", errors.Errorf("cannot find attribute %q in tfstate", identifier)
 	}
 	return e
 }

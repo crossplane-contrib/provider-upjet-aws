@@ -1,0 +1,87 @@
+# SPDX-FileCopyrightText: 2026 The Crossplane Authors <https://crossplane.io>
+#
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: lakeformation.aws.upbound.io/v1beta1
+kind: ResourceLFTagAttachment
+metadata:
+  annotations:
+    meta.upbound.io/example-id: lakeformation/v1beta1/resourcelftagattachment
+  labels:
+    testing.upbound.io/example-name: resourcelftagattachment
+  name: resourcelftagattachment
+spec:
+  forProvider:
+    catalogId: "${data.aws_account_id}"
+    database:
+      catalogId: "${data.aws_account_id}"
+      nameSelector:
+        matchLabels:
+          testing.upbound.io/example-name: resourcelftagattachment
+    lfTag:
+      keySelector:
+        matchLabels:
+          testing.upbound.io/example-name: resourcelftagattachment
+      value: orders
+    region: us-west-1
+
+---
+
+apiVersion: lakeformation.aws.upbound.io/v1beta1
+kind: LFTag
+metadata:
+  annotations:
+    meta.upbound.io/example-id: lakeformation/v1beta1/resourcelftagattachment
+  labels:
+    testing.upbound.io/example-name: resourcelftagattachment
+  name: resourcelftagattachment
+spec:
+  forProvider:
+    catalogId: "${data.aws_account_id}"
+    key: rlftagattach-cluster-${Rand.RFC1123Subdomain}
+    region: us-west-1
+    values:
+      - orders
+      - sales
+
+---
+
+apiVersion: glue.aws.upbound.io/v1beta2
+kind: CatalogDatabase
+metadata:
+  annotations:
+    crossplane.io/external-name: resourcelftagattachment_cluster
+    meta.upbound.io/example-id: lakeformation/v1beta1/resourcelftagattachment
+  labels:
+    testing.upbound.io/example-name: resourcelftagattachment
+  name: resourcelftagattachment-example
+spec:
+  forProvider:
+    catalogId: "${data.aws_account_id}"
+    region: us-west-1
+
+---
+
+apiVersion: lakeformation.aws.upbound.io/v1beta1
+kind: DataLakeSettings
+metadata:
+  annotations:
+    meta.upbound.io/example-id: lakeformation/v1beta1/resourcelftagattachment
+  labels:
+    testing.upbound.io/example-name: resourcelftagattachment
+  name: resourcelftagattachment
+spec:
+  managementPolicies: ["Observe", "Create", "Update", "LateInitialize"]
+  forProvider:
+    admins:
+      - arn:aws:iam::${data.aws_account_id}:user/official-provider-testing
+    createDatabaseDefaultPermissions:
+      - permissions: ["ALL"]
+        principal: IAM_ALLOWED_PRINCIPALS
+    createTableDefaultPermissions:
+      - permissions: ["ALL"]
+        principal: IAM_ALLOWED_PRINCIPALS
+    parameters:
+      CROSS_ACCOUNT_VERSION: "4"
+      SET_CONTEXT: "TRUE"
+    region: us-west-1

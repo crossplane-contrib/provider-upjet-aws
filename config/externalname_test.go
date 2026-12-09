@@ -511,6 +511,32 @@ func TestLakeFormationLFTagExternalName(t *testing.T) {
 	}
 }
 
+func TestLakeFormationResourceLFTagExternalName(t *testing.T) {
+	e := TerraformPluginFrameworkExternalNameConfigs["aws_lakeformation_resource_lf_tag"]
+
+	cases := map[string]struct {
+		tfState map[string]any
+		want    string
+		wantErr bool
+	}{
+		"Placeholder": {tfState: map[string]any{"id": "0"}, want: "0"},
+		"Created":     {tfState: map[string]any{"id": "2943107853"}, want: "2943107853"},
+		"NoID":        {tfState: map[string]any{}, wantErr: true},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			got, err := e.GetExternalNameFn(tc.tfState)
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("GetExternalNameFn() error = %v, wantErr %v", err, tc.wantErr)
+			}
+			if got != tc.want {
+				t.Errorf("GetExternalNameFn() = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
 func lakeformationOptInObserveState(t *testing.T, tfState map[string]any) map[string]any {
 	t.Helper()
 	r := ujconfig.DefaultResource("aws_lakeformation_opt_in", nil, nil, nil)

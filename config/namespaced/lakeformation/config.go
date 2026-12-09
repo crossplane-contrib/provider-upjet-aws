@@ -97,4 +97,34 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 			return suppressRehash(diff, s, c)
 		}
 	})
+	p.AddResourceConfigurator("aws_lakeformation_resource_lf_tag", func(r *config.Resource) {
+		// Terraform requires it through a block validator, which upjet does not run.
+		r.TerraformResource.Schema["lf_tag"].Required = true
+		r.TerraformResource.Schema["lf_tag"].Computed = false
+		r.TerraformResource.Schema["lf_tag"].Optional = false
+		r.References["lf_tag.key"] = config.Reference{
+			TerraformName: "aws_lakeformation_lf_tag",
+			Extractor:     `github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("key",false)`,
+		}
+		r.References["database.name"] = config.Reference{
+			TerraformName: "aws_glue_catalog_database",
+		}
+		r.References["table.database_name"] = config.Reference{
+			TerraformName: "aws_glue_catalog_database",
+		}
+		r.References["table.name"] = config.Reference{
+			TerraformName: "aws_glue_catalog_table",
+		}
+		r.References["table_with_columns.database_name"] = config.Reference{
+			TerraformName: "aws_glue_catalog_database",
+		}
+		r.References["table_with_columns.name"] = config.Reference{
+			TerraformName: "aws_glue_catalog_table",
+		}
+		r.AddSingletonListConversion("database", "database")
+		r.AddSingletonListConversion("lf_tag", "lfTag")
+		r.AddSingletonListConversion("table", "table")
+		r.AddSingletonListConversion("table_with_columns", "tableWithColumns")
+		r.AddSingletonListConversion("table_with_columns[*].column_wildcard", "tableWithColumns[*].columnWildcard")
+	})
 }
