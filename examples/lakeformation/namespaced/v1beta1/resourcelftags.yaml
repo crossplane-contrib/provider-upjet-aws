@@ -1,0 +1,92 @@
+# SPDX-FileCopyrightText: 2026 The Crossplane Authors <https://crossplane.io>
+#
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: lakeformation.aws.m.upbound.io/v1beta1
+kind: ResourceLFTags
+metadata:
+  annotations:
+    meta.upbound.io/example-id: lakeformation/v1beta1/resourcelftags
+    uptest.upbound.io/pre-delete-hook: testhooks/delete-resourcelftags.sh
+  labels:
+    testing.upbound.io/example-name: resourcelftags
+  name: resourcelftags
+  namespace: upbound-system
+spec:
+  forProvider:
+    catalogId: "${data.aws_account_id}"
+    database:
+      catalogId: "${data.aws_account_id}"
+      nameSelector:
+        matchLabels:
+          testing.upbound.io/example-name: resourcelftags
+    lfTag:
+      - keySelector:
+          matchLabels:
+            testing.upbound.io/example-name: resourcelftags
+        value: orders
+    region: us-west-1
+
+---
+
+apiVersion: lakeformation.aws.m.upbound.io/v1beta1
+kind: LFTag
+metadata:
+  annotations:
+    meta.upbound.io/example-id: lakeformation/v1beta1/resourcelftags
+  labels:
+    testing.upbound.io/example-name: resourcelftags
+  name: resourcelftags
+  namespace: upbound-system
+spec:
+  forProvider:
+    catalogId: "${data.aws_account_id}"
+    key: resourcelftags-ns-${Rand.RFC1123Subdomain}
+    region: us-west-1
+    values:
+      - orders
+      - sales
+
+---
+
+apiVersion: glue.aws.m.upbound.io/v1beta1
+kind: CatalogDatabase
+metadata:
+  annotations:
+    crossplane.io/external-name: resourcelftags_ns
+    meta.upbound.io/example-id: lakeformation/v1beta1/resourcelftags
+  labels:
+    testing.upbound.io/example-name: resourcelftags
+  name: resourcelftags-example
+  namespace: upbound-system
+spec:
+  forProvider:
+    catalogId: "${data.aws_account_id}"
+    region: us-west-1
+
+---
+
+apiVersion: lakeformation.aws.m.upbound.io/v1beta1
+kind: DataLakeSettings
+metadata:
+  annotations:
+    meta.upbound.io/example-id: lakeformation/v1beta1/resourcelftags
+  labels:
+    testing.upbound.io/example-name: resourcelftags
+  name: resourcelftags
+  namespace: upbound-system
+spec:
+  managementPolicies: ["Observe", "Create", "Update", "LateInitialize"]
+  forProvider:
+    admins:
+      - arn:aws:iam::${data.aws_account_id}:user/official-provider-testing
+    createDatabaseDefaultPermissions:
+      - permissions: ["ALL"]
+        principal: IAM_ALLOWED_PRINCIPALS
+    createTableDefaultPermissions:
+      - permissions: ["ALL"]
+        principal: IAM_ALLOWED_PRINCIPALS
+    parameters:
+      CROSS_ACCOUNT_VERSION: "4"
+      SET_CONTEXT: "TRUE"
+    region: us-west-1

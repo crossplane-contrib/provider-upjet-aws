@@ -2004,6 +2004,8 @@ var TerraformPluginSDKExternalNameConfigs = map[string]config.ExternalName{
 	"aws_lakeformation_permissions": config.IdentifierFromProvider,
 	// No import
 	"aws_lakeformation_resource": config.IdentifierFromProvider,
+	// No import
+	"aws_lakeformation_resource_lf_tags": config.IdentifierFromProvider,
 
 	// lambda
 	//

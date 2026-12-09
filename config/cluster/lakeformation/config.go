@@ -6,8 +6,10 @@ package lakeformation
 
 import (
 	"github.com/crossplane/upjet/v2/pkg/config"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 
 	"github.com/upbound/provider-aws/v2/config/cluster/common"
+	"github.com/upbound/provider-aws/v2/config/diffutils"
 )
 
 // Configure adds configurations for the lakeformation group.
@@ -61,5 +63,38 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 		// Required in the external name; Terraform defaults it to the account ID.
 		r.TerraformResource.Schema["catalog_id"].Computed = false
 		r.TerraformResource.Schema["catalog_id"].Optional = false
+	})
+	p.AddResourceConfigurator("aws_lakeformation_resource_lf_tags", func(r *config.Resource) {
+		r.References["lf_tag.key"] = config.Reference{
+			TerraformName: "aws_lakeformation_lf_tag",
+			Extractor:     `github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("key",false)`,
+		}
+		r.References["database.name"] = config.Reference{
+			TerraformName: "aws_glue_catalog_database",
+		}
+		r.References["table.database_name"] = config.Reference{
+			TerraformName: "aws_glue_catalog_database",
+		}
+		r.References["table.name"] = config.Reference{
+			TerraformName: "aws_glue_catalog_table",
+		}
+		r.References["table_with_columns.database_name"] = config.Reference{
+			TerraformName: "aws_glue_catalog_database",
+		}
+		r.References["table_with_columns.name"] = config.Reference{
+			TerraformName: "aws_glue_catalog_table",
+		}
+		suppressRehash := diffutils.SuppressComputedOnlySetRehashFor(r, "lf_tag")
+		r.TerraformCustomDiff = func(diff *terraform.InstanceDiff, s *terraform.InstanceState, c *terraform.ResourceConfig) (*terraform.InstanceDiff, error) {
+			// Read never sets the resource blocks, so an unset one is planned as computed and would force replacement.
+			if diff != nil && !diff.Destroy && diff.Attributes != nil {
+				for _, b := range []string{"database", "table", "table_with_columns"} {
+					if d, ok := diff.Attributes[b+".#"]; ok && d.Old == "" && d.New == "" && d.NewComputed {
+						delete(diff.Attributes, b+".#")
+					}
+				}
+			}
+			return suppressRehash(diff, s, c)
+		}
 	})
 }
