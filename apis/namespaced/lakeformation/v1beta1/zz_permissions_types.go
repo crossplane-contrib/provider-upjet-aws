@@ -13,7 +13,7 @@ import (
 	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
-type ExpressionInitParameters struct {
+type LfTagPolicyExpressionInitParameters struct {
 
 	// The key-name of an LF-Tag.
 	Key *string `json:"key,omitempty" tf:"key,omitempty"`
@@ -23,7 +23,7 @@ type ExpressionInitParameters struct {
 	Values []*string `json:"values,omitempty" tf:"values,omitempty"`
 }
 
-type ExpressionObservation struct {
+type LfTagPolicyExpressionObservation struct {
 
 	// The key-name of an LF-Tag.
 	Key *string `json:"key,omitempty" tf:"key,omitempty"`
@@ -33,7 +33,7 @@ type ExpressionObservation struct {
 	Values []*string `json:"values,omitempty" tf:"values,omitempty"`
 }
 
-type ExpressionParameters struct {
+type LfTagPolicyExpressionParameters struct {
 
 	// The key-name of an LF-Tag.
 	// +kubebuilder:validation:Optional
@@ -279,7 +279,7 @@ type PermissionsLfTagPolicyInitParameters struct {
 	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
 
 	// A list of tag conditions that apply to the resource's tag policy. Configuration block for tag conditions that apply to the policy. See expression below.
-	Expression []ExpressionInitParameters `json:"expression,omitempty" tf:"expression,omitempty"`
+	Expression []LfTagPolicyExpressionInitParameters `json:"expression,omitempty" tf:"expression,omitempty"`
 
 	// The resource type for which the tag policy applies. Valid values are DATABASE and TABLE.
 	ResourceType *string `json:"resourceType,omitempty" tf:"resource_type,omitempty"`
@@ -291,7 +291,7 @@ type PermissionsLfTagPolicyObservation struct {
 	CatalogID *string `json:"catalogId,omitempty" tf:"catalog_id,omitempty"`
 
 	// A list of tag conditions that apply to the resource's tag policy. Configuration block for tag conditions that apply to the policy. See expression below.
-	Expression []ExpressionObservation `json:"expression,omitempty" tf:"expression,omitempty"`
+	Expression []LfTagPolicyExpressionObservation `json:"expression,omitempty" tf:"expression,omitempty"`
 
 	// The resource type for which the tag policy applies. Valid values are DATABASE and TABLE.
 	ResourceType *string `json:"resourceType,omitempty" tf:"resource_type,omitempty"`
@@ -305,7 +305,7 @@ type PermissionsLfTagPolicyParameters struct {
 
 	// A list of tag conditions that apply to the resource's tag policy. Configuration block for tag conditions that apply to the policy. See expression below.
 	// +kubebuilder:validation:Optional
-	Expression []ExpressionParameters `json:"expression" tf:"expression,omitempty"`
+	Expression []LfTagPolicyExpressionParameters `json:"expression" tf:"expression,omitempty"`
 
 	// The resource type for which the tag policy applies. Valid values are DATABASE and TABLE.
 	// +kubebuilder:validation:Optional

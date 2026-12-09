@@ -11,6 +11,7 @@ import (
 
 	datalakesettings "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/datalakesettings"
 	lftag "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/lftag"
+	lftagexpression "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/lftagexpression"
 	optin "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/optin"
 	permissions "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/permissions"
 	resource "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/resource"
@@ -24,6 +25,7 @@ func Setup_lakeformation(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
 		datalakesettings.Setup,
 		lftag.Setup,
+		lftagexpression.Setup,
 		optin.Setup,
 		permissions.Setup,
 		resource.Setup,
@@ -43,6 +45,7 @@ func SetupGated_lakeformation(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
 		datalakesettings.SetupGated,
 		lftag.SetupGated,
+		lftagexpression.SetupGated,
 		optin.SetupGated,
 		permissions.SetupGated,
 		resource.SetupGated,
@@ -61,6 +64,7 @@ func SetupWebhookWithManager_lakeformation(mgr ctrl.Manager) error {
 	for _, setup := range []func(ctrl.Manager) error{
 		datalakesettings.SetupWebhookWithManager,
 		lftag.SetupWebhookWithManager,
+		lftagexpression.SetupWebhookWithManager,
 		optin.SetupWebhookWithManager,
 		permissions.SetupWebhookWithManager,
 		resource.SetupWebhookWithManager,

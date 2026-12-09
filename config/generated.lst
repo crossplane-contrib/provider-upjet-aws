@@ -586,6 +586,7 @@
 "aws_kms_replica_key",
 "aws_lakeformation_data_lake_settings",
 "aws_lakeformation_lf_tag",
+"aws_lakeformation_lf_tag_expression",
 "aws_lakeformation_opt_in",
 "aws_lakeformation_permissions",
 "aws_lakeformation_resource",

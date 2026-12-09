@@ -13,6 +13,9 @@ func (tr *DataLakeSettings) Hub() {}
 func (tr *LFTag) Hub() {}
 
 // Hub marks this type as a conversion hub.
+func (tr *LFTagExpression) Hub() {}
+
+// Hub marks this type as a conversion hub.
 func (tr *OptIn) Hub() {}
 
 // Hub marks this type as a conversion hub.

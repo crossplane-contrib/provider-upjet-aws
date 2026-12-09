@@ -69,6 +69,63 @@ func (mg *DataLakeSettings) ResolveReferences( // ResolveReferences of this Data
 	return nil
 }
 
+// ResolveReferences of this LFTagExpression.
+func (mg *LFTagExpression) ResolveReferences(ctx context.Context, c client.Reader) error {
+	var m xpresource.Managed
+	var l xpresource.ManagedList
+	r := reference.NewAPIResolver(c, mg)
+
+	var rsp reference.ResolutionResponse
+	var err error
+
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.Expression); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("lakeformation.aws.upbound.io", "v1beta1", "LFTag", "LFTagList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Expression[i3].TagKey),
+				Extract:      resource.ExtractParamPath("key", false),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.Expression[i3].TagKeyRef,
+				Selector:     mg.Spec.ForProvider.Expression[i3].TagKeySelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.Expression[i3].TagKey")
+		}
+		mg.Spec.ForProvider.Expression[i3].TagKey = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.Expression[i3].TagKeyRef = rsp.ResolvedReference
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.Expression); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("lakeformation.aws.upbound.io", "v1beta1", "LFTag", "LFTagList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Expression[i3].TagKey),
+				Extract:      resource.ExtractParamPath("key", false),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.Expression[i3].TagKeyRef,
+				Selector:     mg.Spec.InitProvider.Expression[i3].TagKeySelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.Expression[i3].TagKey")
+		}
+		mg.Spec.InitProvider.Expression[i3].TagKey = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.Expression[i3].TagKeyRef = rsp.ResolvedReference
+
+	}
+
+	return nil
+}
+
 // ResolveReferences of this OptIn.
 func (mg *OptIn) ResolveReferences(ctx context.Context, c client.Reader) error {
 	var m xpresource.Managed
