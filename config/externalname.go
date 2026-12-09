@@ -1998,6 +1998,8 @@ var TerraformPluginSDKExternalNameConfigs = map[string]config.ExternalName{
 	//
 	// No import
 	"aws_lakeformation_data_lake_settings": config.IdentifierFromProvider,
+	// Imported using catalog_id:key
+	"aws_lakeformation_lf_tag": config.TemplatedStringAsIdentifier("", "{{ .parameters.catalog_id }}:{{ .parameters.key }}"),
 	// No import
 	"aws_lakeformation_permissions": config.IdentifierFromProvider,
 	// No import

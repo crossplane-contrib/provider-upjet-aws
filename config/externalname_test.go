@@ -470,6 +470,47 @@ func TestLakeFormationOptInExternalNameObserveShape(t *testing.T) {
 	}
 }
 
+func TestLakeFormationLFTagExternalName(t *testing.T) {
+	e := TerraformPluginSDKExternalNameConfigs["aws_lakeformation_lf_tag"]
+
+	cases := map[string]struct {
+		catalogID string
+		key       string
+		id        string
+	}{
+		"Key": {
+			catalogID: "123456789012",
+			key:       "module",
+			id:        "123456789012:module",
+		},
+		"KeyWithColon": {
+			catalogID: "123456789012",
+			key:       "env:prod",
+			id:        "123456789012:env:prod",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			parameters := map[string]any{"catalog_id": tc.catalogID, "key": tc.key}
+			id, err := e.GetIDFn(context.Background(), "ignored", parameters, nil)
+			if err != nil {
+				t.Fatalf("GetIDFn() error = %v, want nil", err)
+			}
+			if id != tc.id {
+				t.Errorf("GetIDFn() = %q, want %q", id, tc.id)
+			}
+			got, err := e.GetExternalNameFn(map[string]any{"id": tc.id})
+			if err != nil {
+				t.Fatalf("GetExternalNameFn() error = %v, want nil", err)
+			}
+			if got != tc.id {
+				t.Errorf("GetExternalNameFn() = %q, want %q", got, tc.id)
+			}
+		})
+	}
+}
+
 func lakeformationOptInObserveState(t *testing.T, tfState map[string]any) map[string]any {
 	t.Helper()
 	r := ujconfig.DefaultResource("aws_lakeformation_opt_in", nil, nil, nil)

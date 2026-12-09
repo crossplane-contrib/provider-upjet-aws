@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: 2026 The Crossplane Authors <https://crossplane.io>
+#
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: lakeformation.aws.m.upbound.io/v1beta1
+kind: LFTag
+metadata:
+  annotations:
+    meta.upbound.io/example-id: lakeformation/v1beta1/lftag
+    uptest.upbound.io/post-assert-hook: testhooks/update-lftag.sh
+  labels:
+    testing.upbound.io/example-name: lftag
+  name: lftag
+  namespace: upbound-system
+spec:
+  forProvider:
+    catalogId: "${data.aws_account_id}"
+    key: uptest-${Rand.RFC1123Subdomain}
+    region: us-west-1
+    values:
+      - orders
+      - sales
+      - customers
+
+---
+
+apiVersion: lakeformation.aws.m.upbound.io/v1beta1
+kind: DataLakeSettings
+metadata:
+  annotations:
+    meta.upbound.io/example-id: lakeformation/v1beta1/lftag
+  labels:
+    testing.upbound.io/example-name: lftag
+  name: lftag
+  namespace: upbound-system
+spec:
+  managementPolicies: ["Observe", "Create", "Update", "LateInitialize"]
+  forProvider:
+    admins:
+      - arn:aws:iam::${data.aws_account_id}:user/official-provider-testing
+    createDatabaseDefaultPermissions:
+      - permissions: ["ALL"]
+        principal: IAM_ALLOWED_PRINCIPALS
+    createTableDefaultPermissions:
+      - permissions: ["ALL"]
+        principal: IAM_ALLOWED_PRINCIPALS
+    parameters:
+      CROSS_ACCOUNT_VERSION: "4"
+      SET_CONTEXT: "TRUE"
+    region: us-west-1

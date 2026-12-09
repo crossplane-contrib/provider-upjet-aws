@@ -621,8 +621,6 @@ var ExternalNameNotTestedConfigs = map[string]config.ExternalName{
 
 	// lakeformation
 	//
-	// Lake Formation LF-Tags can be imported using the catalog_id:key
-	"aws_lakeformation_lf_tag": config.TemplatedStringAsIdentifier("", "{{ .external_name }}:{{ .parameters.key }}}"),
 	// No import
 	// TODO: For now API is not normalized. While testing resource we can check the actual ID and normalize the API.
 	"aws_lakeformation_resource_lf_tags": config.IdentifierFromProvider,

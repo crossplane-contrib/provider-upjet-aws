@@ -57,4 +57,9 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 		r.AddSingletonListConversion("resource_data[*].table_with_columns", "resourceData[*].tableWithColumns")
 		r.AddSingletonListConversion("resource_data[*].table_with_columns[*].column_wildcard", "resourceData[*].tableWithColumns[*].columnWildcard")
 	})
+	p.AddResourceConfigurator("aws_lakeformation_lf_tag", func(r *config.Resource) {
+		// Required in the external name; Terraform defaults it to the account ID.
+		r.TerraformResource.Schema["catalog_id"].Computed = false
+		r.TerraformResource.Schema["catalog_id"].Optional = false
+	})
 }
