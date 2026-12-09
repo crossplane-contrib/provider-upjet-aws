@@ -20,3 +20,6 @@ func (tr *Permissions) Hub() {}
 
 // Hub marks this type as a conversion hub.
 func (tr *Resource) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *ResourceLFTags) Hub() {}

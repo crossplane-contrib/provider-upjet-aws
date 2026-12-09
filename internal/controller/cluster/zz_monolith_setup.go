@@ -663,6 +663,7 @@ import (
 	optin "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/optin"
 	permissions "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/permissions"
 	resourcelakeformation "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/resource"
+	resourcelftags "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/resourcelftags"
 	aliaslambda "github.com/upbound/provider-aws/v2/internal/controller/cluster/lambda/alias"
 	codesigningconfig "github.com/upbound/provider-aws/v2/internal/controller/cluster/lambda/codesigningconfig"
 	eventsourcemapping "github.com/upbound/provider-aws/v2/internal/controller/cluster/lambda/eventsourcemapping"
@@ -1756,6 +1757,7 @@ func Setup_monolith(mgr ctrl.Manager, o controller.Options) error {
 		optin.Setup,
 		permissions.Setup,
 		resourcelakeformation.Setup,
+		resourcelftags.Setup,
 		aliaslambda.Setup,
 		codesigningconfig.Setup,
 		eventsourcemapping.Setup,
@@ -2855,6 +2857,7 @@ func SetupGated_monolith(mgr ctrl.Manager, o controller.Options) error {
 		optin.SetupGated,
 		permissions.SetupGated,
 		resourcelakeformation.SetupGated,
+		resourcelftags.SetupGated,
 		aliaslambda.SetupGated,
 		codesigningconfig.SetupGated,
 		eventsourcemapping.SetupGated,
@@ -3953,6 +3956,7 @@ func SetupWebhookWithManager_monolith(mgr ctrl.Manager) error {
 		optin.SetupWebhookWithManager,
 		permissions.SetupWebhookWithManager,
 		resourcelakeformation.SetupWebhookWithManager,
+		resourcelftags.SetupWebhookWithManager,
 		aliaslambda.SetupWebhookWithManager,
 		codesigningconfig.SetupWebhookWithManager,
 		eventsourcemapping.SetupWebhookWithManager,

@@ -589,6 +589,7 @@
 "aws_lakeformation_opt_in",
 "aws_lakeformation_permissions",
 "aws_lakeformation_resource",
+"aws_lakeformation_resource_lf_tags",
 "aws_lambda_alias",
 "aws_lambda_code_signing_config",
 "aws_lambda_event_source_mapping",
