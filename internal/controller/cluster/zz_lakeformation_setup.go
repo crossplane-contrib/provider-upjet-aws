@@ -14,6 +14,7 @@ import (
 	optin "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/optin"
 	permissions "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/permissions"
 	resource "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/resource"
+	resourcelftagattachment "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/resourcelftagattachment"
 	resourcelftags "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/resourcelftags"
 )
 
@@ -26,6 +27,7 @@ func Setup_lakeformation(mgr ctrl.Manager, o controller.Options) error {
 		optin.Setup,
 		permissions.Setup,
 		resource.Setup,
+		resourcelftagattachment.Setup,
 		resourcelftags.Setup,
 	} {
 		if err := setup(mgr, o); err != nil {
@@ -44,6 +46,7 @@ func SetupGated_lakeformation(mgr ctrl.Manager, o controller.Options) error {
 		optin.SetupGated,
 		permissions.SetupGated,
 		resource.SetupGated,
+		resourcelftagattachment.SetupGated,
 		resourcelftags.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
@@ -61,6 +64,7 @@ func SetupWebhookWithManager_lakeformation(mgr ctrl.Manager) error {
 		optin.SetupWebhookWithManager,
 		permissions.SetupWebhookWithManager,
 		resource.SetupWebhookWithManager,
+		resourcelftagattachment.SetupWebhookWithManager,
 		resourcelftags.SetupWebhookWithManager,
 	} {
 		if err := setup(mgr); err != nil {
