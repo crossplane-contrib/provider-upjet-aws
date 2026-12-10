@@ -619,14 +619,6 @@ var ExternalNameNotTestedConfigs = map[string]config.ExternalName{
 	// KMS (Key Management) Custom Key Store can be imported using the id
 	"aws_kms_custom_key_store": config.IdentifierFromProvider,
 
-	// lakeformation
-	//
-	// Lake Formation LF-Tags can be imported using the catalog_id:key
-	"aws_lakeformation_lf_tag": config.TemplatedStringAsIdentifier("", "{{ .external_name }}:{{ .parameters.key }}}"),
-	// No import
-	// TODO: For now API is not normalized. While testing resource we can check the actual ID and normalize the API.
-	"aws_lakeformation_resource_lf_tags": config.IdentifierFromProvider,
-
 	// lightsail
 	//
 	// Lightsail Container Service Deployment Version can be imported using the service_name and version separated by a slash (/)

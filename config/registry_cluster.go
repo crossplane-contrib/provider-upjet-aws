@@ -92,6 +92,7 @@ func GetProvider(ctx context.Context, fwProvider fwprovider.Provider, sdkProvide
 		ResourceConfigurator(),
 		NamePrefixRemoval(),
 		DocumentationForTags(),
+		ExampleRemoval(),
 		injectFieldRenamingConversionFunctions(),
 		injectPluginFrameworkCustomStateEmptyCheck(),
 	}

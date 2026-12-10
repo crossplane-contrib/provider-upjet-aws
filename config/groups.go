@@ -325,5 +325,9 @@ var KindMap = map[string]string{
 	"aws_cloudformation_type":                  "CloudFormationType",
 	"aws_cloudtrail":                           "Trail",
 	"aws_config_configuration_recorder_status": "AWSConfigurationRecorderStatus",
+	"aws_lakeformation_lf_tag":                 "LFTag",
+	"aws_lakeformation_lf_tag_expression":      "LFTagExpression",
+	"aws_lakeformation_resource_lf_tag":        "ResourceLFTagAttachment",
+	"aws_lakeformation_resource_lf_tags":       "ResourceLFTags",
 	"aws_lambdamicrovms_microvm":               "MicroVM",
 }

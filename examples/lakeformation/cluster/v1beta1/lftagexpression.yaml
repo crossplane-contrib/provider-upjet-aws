@@ -1,0 +1,46 @@
+# SPDX-FileCopyrightText: 2026 The Crossplane Authors <https://crossplane.io>
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Manual intervention: the test user official-provider-testing must be a Lake
+# Formation data lake administrator in us-west-1. This example does not manage it.
+
+apiVersion: lakeformation.aws.upbound.io/v1beta1
+kind: LFTagExpression
+metadata:
+  annotations:
+    meta.upbound.io/example-id: lakeformation/v1beta1/lftagexpression
+  labels:
+    testing.upbound.io/example-name: lftagexpression
+  name: lftagexpression
+spec:
+  forProvider:
+    catalogId: "${data.aws_account_id}"
+    description: created by uptest
+    expression:
+      - tagKeySelector:
+          matchLabels:
+            testing.upbound.io/example-name: lftagexpression
+        tagValues:
+          - orders
+    name: lftagexpression-cluster
+    region: us-west-1
+
+---
+
+apiVersion: lakeformation.aws.upbound.io/v1beta1
+kind: LFTag
+metadata:
+  annotations:
+    meta.upbound.io/example-id: lakeformation/v1beta1/lftagexpression
+  labels:
+    testing.upbound.io/example-name: lftagexpression
+  name: lftagexpression
+spec:
+  forProvider:
+    catalogId: "${data.aws_account_id}"
+    key: lftagexpression-cluster-${Rand.RFC1123Subdomain}
+    region: us-west-1
+    values:
+      - orders
+      - sales

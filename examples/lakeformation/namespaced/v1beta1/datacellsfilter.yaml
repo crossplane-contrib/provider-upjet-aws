@@ -1,0 +1,77 @@
+# SPDX-FileCopyrightText: 2026 The Crossplane Authors <https://crossplane.io>
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Manual intervention: the test user official-provider-testing must be a Lake
+# Formation data lake administrator in us-west-1. This example does not manage it.
+
+apiVersion: lakeformation.aws.m.upbound.io/v1beta1
+kind: DataCellsFilter
+metadata:
+  annotations:
+    meta.upbound.io/example-id: lakeformation/v1beta1/datacellsfilter
+  labels:
+    testing.upbound.io/example-name: datacellsfilter
+  name: datacellsfilter
+  namespace: upbound-system
+spec:
+  forProvider:
+    region: us-west-1
+    tableData:
+      columnNames:
+        - order_id
+        - amount
+      databaseNameSelector:
+        matchLabels:
+          testing.upbound.io/example-name: datacellsfilter
+      name: datacellsfilter-ns
+      rowFilter:
+        filterExpression: amount > 10
+      tableCatalogId: "${data.aws_account_id}"
+      tableNameSelector:
+        matchLabels:
+          testing.upbound.io/example-name: datacellsfilter
+
+---
+
+apiVersion: glue.aws.m.upbound.io/v1beta1
+kind: CatalogDatabase
+metadata:
+  annotations:
+    crossplane.io/external-name: datacellsfilter_ns
+    meta.upbound.io/example-id: lakeformation/v1beta1/datacellsfilter
+  labels:
+    testing.upbound.io/example-name: datacellsfilter
+  name: datacellsfilter-example
+  namespace: upbound-system
+spec:
+  forProvider:
+    catalogId: "${data.aws_account_id}"
+    region: us-west-1
+
+---
+
+apiVersion: glue.aws.m.upbound.io/v1beta1
+kind: CatalogTable
+metadata:
+  annotations:
+    crossplane.io/external-name: datacellsfilter_ns
+    meta.upbound.io/example-id: lakeformation/v1beta1/datacellsfilter
+  labels:
+    testing.upbound.io/example-name: datacellsfilter
+  name: datacellsfilter-example
+  namespace: upbound-system
+spec:
+  forProvider:
+    catalogId: "${data.aws_account_id}"
+    databaseNameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: datacellsfilter
+    region: us-west-1
+    storageDescriptor:
+      columns:
+        - name: order_id
+          type: string
+        - name: amount
+          type: int
+    tableType: EXTERNAL

@@ -8,6 +8,8 @@ import (
 	"context"
 	"fmt"
 	"hash/crc32"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/crossplane/crossplane-runtime/v2/pkg/errors"
@@ -237,6 +239,20 @@ var TerraformPluginFrameworkExternalNameConfigs = map[string]config.ExternalName
 	//
 	// single MSK SCRAM secret associations can be imported using cluster_arn and secret_arn, separated by a comma (,)
 	"aws_msk_single_scram_secret_association": config.TemplatedStringAsIdentifier("", "{{ .parameters.cluster_arn }},{{ .parameters.secret_arn }}"),
+
+	// lakeformation
+	//
+	// Imported using database_name,name,table_catalog_id,table_name
+	"aws_lakeformation_data_cells_filter": config.TemplatedStringAsIdentifier("", "{{ (index .parameters.table_data 0).database_name }},{{ (index .parameters.table_data 0).name }},{{ (index .parameters.table_data 0).table_catalog_id }},{{ (index .parameters.table_data 0).table_name }}"),
+	// Imported using catalog_id. Framework resource without an id attribute.
+	"aws_lakeformation_identity_center_configuration": frameworkParameterAsIdentifier("catalog_id"),
+	// Imported using name,catalog_id. Framework resource without an id attribute.
+	"aws_lakeformation_lf_tag_expression": lakeformationLFTagExpression(),
+	// No import. Framework resource without an id attribute; the external name is the
+	// principal followed by the resource_data fields as sorted path=value pairs (see lakeformationOptIn).
+	"aws_lakeformation_opt_in": lakeformationOptIn(),
+	// No import. The id is a hash of the create input; Read uses only the parameters.
+	"aws_lakeformation_resource_lf_tag": frameworkComputedIdentifierReadByParameters("id", "0"),
 
 	// lambda
 	//
@@ -1990,10 +2006,14 @@ var TerraformPluginSDKExternalNameConfigs = map[string]config.ExternalName{
 	//
 	// No import
 	"aws_lakeformation_data_lake_settings": config.IdentifierFromProvider,
+	// Imported using catalog_id:key
+	"aws_lakeformation_lf_tag": config.TemplatedStringAsIdentifier("", "{{ .parameters.catalog_id }}:{{ .parameters.key }}"),
 	// No import
 	"aws_lakeformation_permissions": config.IdentifierFromProvider,
 	// No import
 	"aws_lakeformation_resource": config.IdentifierFromProvider,
+	// No import
+	"aws_lakeformation_resource_lf_tags": config.IdentifierFromProvider,
 
 	// lambda
 	//
@@ -4304,6 +4324,130 @@ func glueCatalogTableOptimizer() config.ExternalName {
 	return e
 }
 
+// lakeformationOptInFlatten renders a state value as sorted "path=value" pairs.
+// A one-element list of objects and the object itself give the same output,
+// unset values are skipped, and a set block without set fields is kept as its path.
+func lakeformationOptInFlatten(prefix string, v any, out *[]string) {
+	switch t := v.(type) {
+	case nil:
+	case map[string]any:
+		lakeformationOptInFlattenObject(prefix, t, out)
+	case []any:
+		lakeformationOptInFlattenList(prefix, t, out)
+	case bool:
+		if t {
+			*out = append(*out, prefix+"=true")
+		}
+	default:
+		if s := fmt.Sprintf("%v", t); s != "" {
+			*out = append(*out, prefix+"="+s)
+		}
+	}
+}
+
+// lakeformationOptInFlattenObject flattens an object's fields under prefix; a
+// nested object without set fields is kept as its bare path, e.g. an empty catalog.
+func lakeformationOptInFlattenObject(prefix string, t map[string]any, out *[]string) {
+	n := len(*out)
+	for _, k := range slices.Sorted(maps.Keys(t)) {
+		p := k
+		if prefix != "" {
+			p = prefix + "." + k
+		}
+		lakeformationOptInFlatten(p, t[k], out)
+	}
+	if prefix != "" && len(*out) == n {
+		*out = append(*out, prefix)
+	}
+}
+
+// lakeformationOptInFlattenList flattens a list: objects as their fields under
+// prefix, scalars as one sorted "prefix=a|b" pair.
+func lakeformationOptInFlattenList(prefix string, t []any, out *[]string) {
+	var scalars []string
+	for _, el := range t {
+		if _, ok := el.(map[string]any); ok {
+			lakeformationOptInFlatten(prefix, el, out)
+			continue
+		}
+		if s := fmt.Sprintf("%v", el); el != nil && s != "" {
+			scalars = append(scalars, s)
+		}
+	}
+	if len(scalars) > 0 {
+		slices.Sort(scalars)
+		*out = append(*out, prefix+"="+strings.Join(scalars, "|"))
+	}
+}
+
+// lakeformationOptIn handles the external-name of the aws_lakeformation_opt_in
+// resource, built as "<principal>,<resource_data path=value pairs...>" from the
+// Terraform state because the resource has no "id" attribute.
+func lakeformationOptIn() config.ExternalName {
+	e := config.IdentifierFromProvider
+	e.GetIDFn = func(_ context.Context, _ string, _ map[string]any, _ map[string]any) (string, error) {
+		return "", nil
+	}
+	e.GetExternalNameFn = func(tfstate map[string]any) (string, error) {
+		var pairs []string
+		lakeformationOptInFlatten("", tfstate["principal"], &pairs)
+		var principal string
+		for _, p := range pairs {
+			if v, ok := strings.CutPrefix(p, "data_lake_principal_identifier="); ok {
+				principal = v
+				break
+			}
+		}
+		if principal == "" {
+			return "", errors.New("cannot find principal.data_lake_principal_identifier in the Terraform state")
+		}
+		var res []string
+		lakeformationOptInFlatten("", tfstate["resource_data"], &res)
+		if len(res) == 0 {
+			return "", errors.New("cannot find a resource in resource_data in the Terraform state")
+		}
+		return principal + "," + strings.Join(res, ","), nil
+	}
+	return e
+}
+
+// lakeformationLFTagExpression uses the import ID "name,catalog_id" as the external name.
+func lakeformationLFTagExpression() config.ExternalName {
+	e := config.IdentifierFromProvider
+	const sep = ","
+	keys := []string{"name", "catalog_id"}
+	e.GetExternalNameFn = func(tfstate map[string]interface{}) (string, error) {
+		vals := make([]string, len(keys))
+		for i, key := range keys {
+			val, ok := tfstate[key]
+			if !ok {
+				return "", errors.Errorf("%q is missing from tfstate", key)
+			}
+			s, ok := val.(string)
+			if !ok || s == "" {
+				return "", errors.Errorf("%q in tfstate must be a non-empty string", key)
+			}
+			vals[i] = s
+		}
+		return strings.Join(vals, sep), nil
+	}
+	e.SetIdentifierArgumentFn = func(base map[string]interface{}, externalName string) {
+		if externalName == "" {
+			return
+		}
+		extNameParts := strings.Split(externalName, sep)
+		if len(extNameParts) != len(keys) {
+			return
+		}
+		for i, key := range keys {
+			if _, ok := base[key]; !ok {
+				base[key] = extNameParts[i]
+			}
+		}
+	}
+	return e
+}
+
 func dsqlClusterPeering() config.ExternalName {
 	e := config.IdentifierFromProvider
 	e.GetExternalNameFn = func(tfstate map[string]any) (string, error) {
@@ -4469,6 +4613,22 @@ func bedrockUseCaseForModelAccess() config.ExternalName {
 	e := config.IdentifierFromProvider
 	e.GetExternalNameFn = func(_ map[string]any) (string, error) {
 		return "use-case-for-model-access", nil
+	}
+	return e
+}
+
+// frameworkComputedIdentifierReadByParameters is
+// config.FrameworkResourceWithComputedIdentifier for resources whose Read
+// ignores the identifier, so an existing resource is found with the placeholder.
+func frameworkComputedIdentifierReadByParameters(identifier, placeholder string) config.ExternalName {
+	e := config.FrameworkResourceWithComputedIdentifier(identifier, placeholder)
+	e.GetExternalNameFn = func(tfState map[string]any) (string, error) {
+		if id, ok := tfState[identifier]; ok {
+			if idStr := fmt.Sprintf("%v", id); idStr != "" {
+				return idStr, nil
+			}
+		}
+		return "", errors.Errorf("cannot find attribute %q in tfstate", identifier)
 	}
 	return e
 }

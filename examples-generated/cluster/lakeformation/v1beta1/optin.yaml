@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2025 The Crossplane Authors <https://crossplane.io>
+#
+# SPDX-License-Identifier: CC0-1.0
+
+
+apiVersion: lakeformation.aws.upbound.io/v1beta1
+kind: OptIn
+metadata:
+  annotations:
+    meta.upbound.io/example-id: lakeformation/v1beta1/optin
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    principal:
+      dataLakePrincipalIdentifierSelector:
+        matchLabels:
+          testing.upbound.io/example-name: example
+    region: us-west-1
+    resourceData:
+      database:
+        catalogId: ${data.aws_caller_identity.current.account_id}
+        nameSelector:
+          matchLabels:
+            testing.upbound.io/example-name: example

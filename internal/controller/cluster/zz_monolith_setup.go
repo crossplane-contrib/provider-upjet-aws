@@ -658,9 +658,16 @@ import (
 	key "github.com/upbound/provider-aws/v2/internal/controller/cluster/kms/key"
 	replicaexternalkey "github.com/upbound/provider-aws/v2/internal/controller/cluster/kms/replicaexternalkey"
 	replicakey "github.com/upbound/provider-aws/v2/internal/controller/cluster/kms/replicakey"
+	datacellsfilter "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/datacellsfilter"
 	datalakesettings "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/datalakesettings"
+	identitycenterconfiguration "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/identitycenterconfiguration"
+	lftag "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/lftag"
+	lftagexpression "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/lftagexpression"
+	optin "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/optin"
 	permissions "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/permissions"
 	resourcelakeformation "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/resource"
+	resourcelftagattachment "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/resourcelftagattachment"
+	resourcelftags "github.com/upbound/provider-aws/v2/internal/controller/cluster/lakeformation/resourcelftags"
 	aliaslambda "github.com/upbound/provider-aws/v2/internal/controller/cluster/lambda/alias"
 	codesigningconfig "github.com/upbound/provider-aws/v2/internal/controller/cluster/lambda/codesigningconfig"
 	eventsourcemapping "github.com/upbound/provider-aws/v2/internal/controller/cluster/lambda/eventsourcemapping"
@@ -1749,9 +1756,16 @@ func Setup_monolith(mgr ctrl.Manager, o controller.Options) error {
 		key.Setup,
 		replicaexternalkey.Setup,
 		replicakey.Setup,
+		datacellsfilter.Setup,
 		datalakesettings.Setup,
+		identitycenterconfiguration.Setup,
+		lftag.Setup,
+		lftagexpression.Setup,
+		optin.Setup,
 		permissions.Setup,
 		resourcelakeformation.Setup,
+		resourcelftagattachment.Setup,
+		resourcelftags.Setup,
 		aliaslambda.Setup,
 		codesigningconfig.Setup,
 		eventsourcemapping.Setup,
@@ -2846,9 +2860,16 @@ func SetupGated_monolith(mgr ctrl.Manager, o controller.Options) error {
 		key.SetupGated,
 		replicaexternalkey.SetupGated,
 		replicakey.SetupGated,
+		datacellsfilter.SetupGated,
 		datalakesettings.SetupGated,
+		identitycenterconfiguration.SetupGated,
+		lftag.SetupGated,
+		lftagexpression.SetupGated,
+		optin.SetupGated,
 		permissions.SetupGated,
 		resourcelakeformation.SetupGated,
+		resourcelftagattachment.SetupGated,
+		resourcelftags.SetupGated,
 		aliaslambda.SetupGated,
 		codesigningconfig.SetupGated,
 		eventsourcemapping.SetupGated,
@@ -3942,9 +3963,16 @@ func SetupWebhookWithManager_monolith(mgr ctrl.Manager) error {
 		key.SetupWebhookWithManager,
 		replicaexternalkey.SetupWebhookWithManager,
 		replicakey.SetupWebhookWithManager,
+		datacellsfilter.SetupWebhookWithManager,
 		datalakesettings.SetupWebhookWithManager,
+		identitycenterconfiguration.SetupWebhookWithManager,
+		lftag.SetupWebhookWithManager,
+		lftagexpression.SetupWebhookWithManager,
+		optin.SetupWebhookWithManager,
 		permissions.SetupWebhookWithManager,
 		resourcelakeformation.SetupWebhookWithManager,
+		resourcelftagattachment.SetupWebhookWithManager,
+		resourcelftags.SetupWebhookWithManager,
 		aliaslambda.SetupWebhookWithManager,
 		codesigningconfig.SetupWebhookWithManager,
 		eventsourcemapping.SetupWebhookWithManager,

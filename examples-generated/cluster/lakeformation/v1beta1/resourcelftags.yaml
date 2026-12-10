@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: 2025 The Crossplane Authors <https://crossplane.io>
+#
+# SPDX-License-Identifier: CC0-1.0
+
+
+apiVersion: lakeformation.aws.upbound.io/v1beta1
+kind: ResourceLFTags
+metadata:
+  annotations:
+    meta.upbound.io/example-id: lakeformation/v1beta1/resourcelftags
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    database:
+      nameSelector:
+        matchLabels:
+          testing.upbound.io/example-name: example
+    lfTag:
+    - keySelector:
+        matchLabels:
+          testing.upbound.io/example-name: example
+      value: stowe
+    region: us-west-1
+
+---
+
+apiVersion: lakeformation.aws.upbound.io/v1beta1
+kind: LFTag
+metadata:
+  annotations:
+    meta.upbound.io/example-id: lakeformation/v1beta1/resourcelftags
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    key: right
+    region: us-west-1
+    values:
+    - abbey
+    - village
+    - luffield
+    - woodcote
+    - copse
+    - chapel
+    - stowe
+    - club

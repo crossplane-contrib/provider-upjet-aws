@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 The Crossplane Authors <https://crossplane.io>
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Manual intervention: the test user official-provider-testing must be a Lake
+# Formation data lake administrator in us-west-1. This example does not manage it.
+
+apiVersion: lakeformation.aws.upbound.io/v1beta1
+kind: LFTag
+metadata:
+  annotations:
+    meta.upbound.io/example-id: lakeformation/v1beta1/lftag
+  labels:
+    testing.upbound.io/example-name: lftag
+  name: lftag
+spec:
+  forProvider:
+    catalogId: "${data.aws_account_id}"
+    key: uptest-${Rand.RFC1123Subdomain}
+    region: us-west-1
+    values:
+      - orders
+      - sales
+      - customers

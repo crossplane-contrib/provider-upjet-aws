@@ -176,6 +176,20 @@ func DocumentationForTags() config.ResourceOption {
 	}
 }
 
+// ExampleRemoval drops the Terraform registry examples whose references the
+// example reference injector cannot resolve. Resource configurators run too late for this.
+func ExampleRemoval() config.ResourceOption {
+	return func(r *config.Resource) {
+		if r.MetaResource == nil {
+			return
+		}
+		// tag_values references the LF-Tag's values list.
+		if r.Name == "aws_lakeformation_lf_tag_expression" {
+			r.MetaResource.Examples = nil
+		}
+	}
+}
+
 func injectFieldRenamingConversionFunctions() config.ResourceOption {
 	type fieldRenameConversionData struct {
 		SourceVersion string                       `yaml:"sourceVersion"`

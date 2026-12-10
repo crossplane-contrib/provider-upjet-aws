@@ -7,10 +7,31 @@
 package v1beta1
 
 // Hub marks this type as a conversion hub.
+func (tr *DataCellsFilter) Hub() {}
+
+// Hub marks this type as a conversion hub.
 func (tr *DataLakeSettings) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *IdentityCenterConfiguration) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *LFTag) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *LFTagExpression) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *OptIn) Hub() {}
 
 // Hub marks this type as a conversion hub.
 func (tr *Permissions) Hub() {}
 
 // Hub marks this type as a conversion hub.
 func (tr *Resource) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *ResourceLFTagAttachment) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *ResourceLFTags) Hub() {}
