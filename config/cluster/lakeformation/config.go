@@ -28,6 +28,10 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 		r.TerraformResource.Schema["principal"].Required = true
 		r.TerraformResource.Schema["principal"].Computed = false
 		r.TerraformResource.Schema["principal"].Optional = false
+		// Read dereferences it and CreateLakeFormationOptIn requires it.
+		r.TerraformResource.Schema["resource_data"].Required = true
+		r.TerraformResource.Schema["resource_data"].Computed = false
+		r.TerraformResource.Schema["resource_data"].Optional = false
 		r.References["principal.data_lake_principal_identifier"] = config.Reference{
 			TerraformName: "aws_iam_role",
 			Extractor:     common.PathARNExtractor,
@@ -53,8 +57,13 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 		}
 		r.AddSingletonListConversion("principal", "principal")
 		r.AddSingletonListConversion("resource_data", "resourceData")
+		r.AddSingletonListConversion("resource_data[*].catalog", "resourceData[*].catalog")
+		r.AddSingletonListConversion("resource_data[*].data_cells_filter", "resourceData[*].dataCellsFilter")
+		r.AddSingletonListConversion("resource_data[*].data_location", "resourceData[*].dataLocation")
 		r.AddSingletonListConversion("resource_data[*].database", "resourceData[*].database")
 		r.AddSingletonListConversion("resource_data[*].lf_tag", "resourceData[*].lfTag")
+		r.AddSingletonListConversion("resource_data[*].lf_tag_expression", "resourceData[*].lfTagExpression")
+		r.AddSingletonListConversion("resource_data[*].lf_tag_policy", "resourceData[*].lfTagPolicy")
 		r.AddSingletonListConversion("resource_data[*].table", "resourceData[*].table")
 		r.AddSingletonListConversion("resource_data[*].table_with_columns", "resourceData[*].tableWithColumns")
 		r.AddSingletonListConversion("resource_data[*].table_with_columns[*].column_wildcard", "resourceData[*].tableWithColumns[*].columnWildcard")

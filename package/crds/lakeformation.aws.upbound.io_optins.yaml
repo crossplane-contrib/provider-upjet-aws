@@ -176,125 +176,119 @@ spec:
                           store. It contains database definitions, table definitions,
                           and other control information to manage your Lake Formation
                           environment. See catalog Block for more details.
-                        items:
-                          properties:
-                            id:
-                              description: Identifier for the catalog resource.
-                              type: string
-                          type: object
-                        type: array
+                        properties:
+                          id:
+                            description: Identifier for the catalog resource.
+                            type: string
+                        type: object
                       dataCellsFilter:
                         description: Data cell filter. See data_cells_filter Block
                           for more details.
-                        items:
-                          properties:
-                            databaseName:
-                              description: Database in the Glue Data Catalog.
-                              type: string
-                            name:
-                              description: Name of the data cells filter.
-                              type: string
-                            tableCatalogId:
-                              description: ID of the catalog to which the table belongs.
-                              type: string
-                            tableName:
-                              description: Name of the table.
-                              type: string
-                          type: object
-                        type: array
+                        properties:
+                          databaseName:
+                            description: Database in the Glue Data Catalog.
+                            type: string
+                          name:
+                            description: Name of the data cells filter.
+                            type: string
+                          tableCatalogId:
+                            description: ID of the catalog to which the table belongs.
+                            type: string
+                          tableName:
+                            description: Name of the table.
+                            type: string
+                        type: object
                       dataLocation:
                         description: Location of an Amazon S3 path where permissions
                           are granted or revoked. See data_location Block for more
                           details.
-                        items:
-                          properties:
-                            catalogId:
-                              description: Identifier for the Data Catalog where the
-                                location is registered with Lake Formation. By default,
-                                it is the account ID of the caller.
-                              type: string
-                            resourceArn:
-                              description: ARN that uniquely identifies the data location
-                                resource.
-                              type: string
-                            resourceArnRef:
-                              description: Reference to a Resource in lakeformation
-                                to populate resourceArn.
-                              properties:
-                                name:
-                                  description: Name of the referenced object.
-                                  type: string
-                                policy:
-                                  description: Policies for referencing.
-                                  properties:
-                                    resolution:
-                                      default: Required
-                                      description: |-
-                                        Resolution specifies whether resolution of this reference is required.
-                                        The default is 'Required', which means the reconcile will fail if the
-                                        reference cannot be resolved. 'Optional' means this reference will be
-                                        a no-op if it cannot be resolved.
-                                      enum:
-                                      - Required
-                                      - Optional
-                                      type: string
-                                    resolve:
-                                      description: |-
-                                        Resolve specifies when this reference should be resolved. The default
-                                        is 'IfNotPresent', which will attempt to resolve the reference only when
-                                        the corresponding field is not present. Use 'Always' to resolve the
-                                        reference on every reconcile.
-                                      enum:
-                                      - Always
-                                      - IfNotPresent
-                                      type: string
-                                  type: object
-                              required:
-                              - name
-                              type: object
-                            resourceArnSelector:
-                              description: Selector for a Resource in lakeformation
-                                to populate resourceArn.
-                              properties:
-                                matchControllerRef:
-                                  description: |-
-                                    MatchControllerRef ensures an object with the same controller reference
-                                    as the selecting object is selected.
-                                  type: boolean
-                                matchLabels:
-                                  additionalProperties:
+                        properties:
+                          catalogId:
+                            description: Identifier for the Data Catalog where the
+                              location is registered with Lake Formation. By default,
+                              it is the account ID of the caller.
+                            type: string
+                          resourceArn:
+                            description: ARN that uniquely identifies the data location
+                              resource.
+                            type: string
+                          resourceArnRef:
+                            description: Reference to a Resource in lakeformation
+                              to populate resourceArn.
+                            properties:
+                              name:
+                                description: Name of the referenced object.
+                                type: string
+                              policy:
+                                description: Policies for referencing.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
                                     type: string
-                                  description: MatchLabels ensures an object with
-                                    matching labels is selected.
-                                  type: object
-                                policy:
-                                  description: Policies for selection.
-                                  properties:
-                                    resolution:
-                                      default: Required
-                                      description: |-
-                                        Resolution specifies whether resolution of this reference is required.
-                                        The default is 'Required', which means the reconcile will fail if the
-                                        reference cannot be resolved. 'Optional' means this reference will be
-                                        a no-op if it cannot be resolved.
-                                      enum:
-                                      - Required
-                                      - Optional
-                                      type: string
-                                    resolve:
-                                      description: |-
-                                        Resolve specifies when this reference should be resolved. The default
-                                        is 'IfNotPresent', which will attempt to resolve the reference only when
-                                        the corresponding field is not present. Use 'Always' to resolve the
-                                        reference on every reconcile.
-                                      enum:
-                                      - Always
-                                      - IfNotPresent
-                                      type: string
-                                  type: object
-                              type: object
-                          type: object
-                        type: array
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            required:
+                            - name
+                            type: object
+                          resourceArnSelector:
+                            description: Selector for a Resource in lakeformation
+                              to populate resourceArn.
+                            properties:
+                              matchControllerRef:
+                                description: |-
+                                  MatchControllerRef ensures an object with the same controller reference
+                                  as the selecting object is selected.
+                                type: boolean
+                              matchLabels:
+                                additionalProperties:
+                                  type: string
+                                description: MatchLabels ensures an object with matching
+                                  labels is selected.
+                                type: object
+                              policy:
+                                description: Policies for selection.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
+                                    type: string
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            type: object
+                        type: object
                       database:
                         description: Database for the resource. Unique to the Data
                           Catalog. A database is a set of associated table definitions
@@ -410,48 +404,44 @@ spec:
                       lfTagExpression:
                         description: Logical expression composed of one or more LF-Tag
                           key:value pairs. See lf_tag_expression Block for more details.
-                        items:
-                          properties:
-                            catalogId:
-                              description: Identifier for the Data Catalog where the
-                                location is registered with Lake Formation. By default,
-                                it is the account ID of the caller.
-                              type: string
-                            name:
-                              description: Name of the data cells filter.
-                              type: string
-                          type: object
-                        type: array
+                        properties:
+                          catalogId:
+                            description: Identifier for the Data Catalog where the
+                              location is registered with Lake Formation. By default,
+                              it is the account ID of the caller.
+                            type: string
+                          name:
+                            description: Name of the data cells filter.
+                            type: string
+                        type: object
                       lfTagPolicy:
                         description: List of LF-Tag conditions or saved LF-Tag expressions
                           that define a resource's LF-Tag policy. See lf_tag_policy
                           Block for more details.
-                        items:
-                          properties:
-                            catalogId:
-                              description: Identifier for the Data Catalog where the
-                                location is registered with Lake Formation. By default,
-                                it is the account ID of the caller.
+                        properties:
+                          catalogId:
+                            description: Identifier for the Data Catalog where the
+                              location is registered with Lake Formation. By default,
+                              it is the account ID of the caller.
+                            type: string
+                          expression:
+                            description: List of LF-tag conditions or a saved expression
+                              that apply to the resource's LF-Tag policy.
+                            items:
                               type: string
-                            expression:
-                              description: List of LF-tag conditions or a saved expression
-                                that apply to the resource's LF-Tag policy.
-                              items:
-                                type: string
-                              type: array
-                            expressionName:
-                              description: Name of the saved expression to match.
-                                If provided, permissions are granted to the Data Catalog
-                                resources whose assigned LF-Tags match the expression
-                                body of the saved expression under the provided expression
-                                name.
-                              type: string
-                            resourceType:
-                              description: Resource type for which the LF-tag policy
-                                applies.
-                              type: string
-                          type: object
-                        type: array
+                            type: array
+                          expressionName:
+                            description: Name of the saved expression to match. If
+                              provided, permissions are granted to the Data Catalog
+                              resources whose assigned LF-Tags match the expression
+                              body of the saved expression under the provided expression
+                              name.
+                            type: string
+                          resourceType:
+                            description: Resource type for which the LF-tag policy
+                              applies.
+                            type: string
+                        type: object
                       table:
                         description: Table for the resource. A table is a metadata
                           definition that represents your data. You can Grant and
@@ -936,125 +926,119 @@ spec:
                           store. It contains database definitions, table definitions,
                           and other control information to manage your Lake Formation
                           environment. See catalog Block for more details.
-                        items:
-                          properties:
-                            id:
-                              description: Identifier for the catalog resource.
-                              type: string
-                          type: object
-                        type: array
+                        properties:
+                          id:
+                            description: Identifier for the catalog resource.
+                            type: string
+                        type: object
                       dataCellsFilter:
                         description: Data cell filter. See data_cells_filter Block
                           for more details.
-                        items:
-                          properties:
-                            databaseName:
-                              description: Database in the Glue Data Catalog.
-                              type: string
-                            name:
-                              description: Name of the data cells filter.
-                              type: string
-                            tableCatalogId:
-                              description: ID of the catalog to which the table belongs.
-                              type: string
-                            tableName:
-                              description: Name of the table.
-                              type: string
-                          type: object
-                        type: array
+                        properties:
+                          databaseName:
+                            description: Database in the Glue Data Catalog.
+                            type: string
+                          name:
+                            description: Name of the data cells filter.
+                            type: string
+                          tableCatalogId:
+                            description: ID of the catalog to which the table belongs.
+                            type: string
+                          tableName:
+                            description: Name of the table.
+                            type: string
+                        type: object
                       dataLocation:
                         description: Location of an Amazon S3 path where permissions
                           are granted or revoked. See data_location Block for more
                           details.
-                        items:
-                          properties:
-                            catalogId:
-                              description: Identifier for the Data Catalog where the
-                                location is registered with Lake Formation. By default,
-                                it is the account ID of the caller.
-                              type: string
-                            resourceArn:
-                              description: ARN that uniquely identifies the data location
-                                resource.
-                              type: string
-                            resourceArnRef:
-                              description: Reference to a Resource in lakeformation
-                                to populate resourceArn.
-                              properties:
-                                name:
-                                  description: Name of the referenced object.
-                                  type: string
-                                policy:
-                                  description: Policies for referencing.
-                                  properties:
-                                    resolution:
-                                      default: Required
-                                      description: |-
-                                        Resolution specifies whether resolution of this reference is required.
-                                        The default is 'Required', which means the reconcile will fail if the
-                                        reference cannot be resolved. 'Optional' means this reference will be
-                                        a no-op if it cannot be resolved.
-                                      enum:
-                                      - Required
-                                      - Optional
-                                      type: string
-                                    resolve:
-                                      description: |-
-                                        Resolve specifies when this reference should be resolved. The default
-                                        is 'IfNotPresent', which will attempt to resolve the reference only when
-                                        the corresponding field is not present. Use 'Always' to resolve the
-                                        reference on every reconcile.
-                                      enum:
-                                      - Always
-                                      - IfNotPresent
-                                      type: string
-                                  type: object
-                              required:
-                              - name
-                              type: object
-                            resourceArnSelector:
-                              description: Selector for a Resource in lakeformation
-                                to populate resourceArn.
-                              properties:
-                                matchControllerRef:
-                                  description: |-
-                                    MatchControllerRef ensures an object with the same controller reference
-                                    as the selecting object is selected.
-                                  type: boolean
-                                matchLabels:
-                                  additionalProperties:
+                        properties:
+                          catalogId:
+                            description: Identifier for the Data Catalog where the
+                              location is registered with Lake Formation. By default,
+                              it is the account ID of the caller.
+                            type: string
+                          resourceArn:
+                            description: ARN that uniquely identifies the data location
+                              resource.
+                            type: string
+                          resourceArnRef:
+                            description: Reference to a Resource in lakeformation
+                              to populate resourceArn.
+                            properties:
+                              name:
+                                description: Name of the referenced object.
+                                type: string
+                              policy:
+                                description: Policies for referencing.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
                                     type: string
-                                  description: MatchLabels ensures an object with
-                                    matching labels is selected.
-                                  type: object
-                                policy:
-                                  description: Policies for selection.
-                                  properties:
-                                    resolution:
-                                      default: Required
-                                      description: |-
-                                        Resolution specifies whether resolution of this reference is required.
-                                        The default is 'Required', which means the reconcile will fail if the
-                                        reference cannot be resolved. 'Optional' means this reference will be
-                                        a no-op if it cannot be resolved.
-                                      enum:
-                                      - Required
-                                      - Optional
-                                      type: string
-                                    resolve:
-                                      description: |-
-                                        Resolve specifies when this reference should be resolved. The default
-                                        is 'IfNotPresent', which will attempt to resolve the reference only when
-                                        the corresponding field is not present. Use 'Always' to resolve the
-                                        reference on every reconcile.
-                                      enum:
-                                      - Always
-                                      - IfNotPresent
-                                      type: string
-                                  type: object
-                              type: object
-                          type: object
-                        type: array
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            required:
+                            - name
+                            type: object
+                          resourceArnSelector:
+                            description: Selector for a Resource in lakeformation
+                              to populate resourceArn.
+                            properties:
+                              matchControllerRef:
+                                description: |-
+                                  MatchControllerRef ensures an object with the same controller reference
+                                  as the selecting object is selected.
+                                type: boolean
+                              matchLabels:
+                                additionalProperties:
+                                  type: string
+                                description: MatchLabels ensures an object with matching
+                                  labels is selected.
+                                type: object
+                              policy:
+                                description: Policies for selection.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
+                                    type: string
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            type: object
+                        type: object
                       database:
                         description: Database for the resource. Unique to the Data
                           Catalog. A database is a set of associated table definitions
@@ -1170,48 +1154,44 @@ spec:
                       lfTagExpression:
                         description: Logical expression composed of one or more LF-Tag
                           key:value pairs. See lf_tag_expression Block for more details.
-                        items:
-                          properties:
-                            catalogId:
-                              description: Identifier for the Data Catalog where the
-                                location is registered with Lake Formation. By default,
-                                it is the account ID of the caller.
-                              type: string
-                            name:
-                              description: Name of the data cells filter.
-                              type: string
-                          type: object
-                        type: array
+                        properties:
+                          catalogId:
+                            description: Identifier for the Data Catalog where the
+                              location is registered with Lake Formation. By default,
+                              it is the account ID of the caller.
+                            type: string
+                          name:
+                            description: Name of the data cells filter.
+                            type: string
+                        type: object
                       lfTagPolicy:
                         description: List of LF-Tag conditions or saved LF-Tag expressions
                           that define a resource's LF-Tag policy. See lf_tag_policy
                           Block for more details.
-                        items:
-                          properties:
-                            catalogId:
-                              description: Identifier for the Data Catalog where the
-                                location is registered with Lake Formation. By default,
-                                it is the account ID of the caller.
+                        properties:
+                          catalogId:
+                            description: Identifier for the Data Catalog where the
+                              location is registered with Lake Formation. By default,
+                              it is the account ID of the caller.
+                            type: string
+                          expression:
+                            description: List of LF-tag conditions or a saved expression
+                              that apply to the resource's LF-Tag policy.
+                            items:
                               type: string
-                            expression:
-                              description: List of LF-tag conditions or a saved expression
-                                that apply to the resource's LF-Tag policy.
-                              items:
-                                type: string
-                              type: array
-                            expressionName:
-                              description: Name of the saved expression to match.
-                                If provided, permissions are granted to the Data Catalog
-                                resources whose assigned LF-Tags match the expression
-                                body of the saved expression under the provided expression
-                                name.
-                              type: string
-                            resourceType:
-                              description: Resource type for which the LF-tag policy
-                                applies.
-                              type: string
-                          type: object
-                        type: array
+                            type: array
+                          expressionName:
+                            description: Name of the saved expression to match. If
+                              provided, permissions are granted to the Data Catalog
+                              resources whose assigned LF-Tags match the expression
+                              body of the saved expression under the provided expression
+                              name.
+                            type: string
+                          resourceType:
+                            description: Resource type for which the LF-tag policy
+                              applies.
+                            type: string
+                        type: object
                       table:
                         description: Table for the resource. A table is a metadata
                           definition that represents your data. You can Grant and
@@ -1673,6 +1653,10 @@ spec:
               rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
                 || ''Update'' in self.managementPolicies) || has(self.forProvider.principal)
                 || (has(self.initProvider) && has(self.initProvider.principal))'
+            - message: spec.forProvider.resourceData is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.resourceData)
+                || (has(self.initProvider) && has(self.initProvider.resourceData))'
           status:
             description: OptInStatus defines the observed state of OptIn.
             properties:
@@ -1722,49 +1706,43 @@ spec:
                           store. It contains database definitions, table definitions,
                           and other control information to manage your Lake Formation
                           environment. See catalog Block for more details.
-                        items:
-                          properties:
-                            id:
-                              description: Identifier for the catalog resource.
-                              type: string
-                          type: object
-                        type: array
+                        properties:
+                          id:
+                            description: Identifier for the catalog resource.
+                            type: string
+                        type: object
                       dataCellsFilter:
                         description: Data cell filter. See data_cells_filter Block
                           for more details.
-                        items:
-                          properties:
-                            databaseName:
-                              description: Database in the Glue Data Catalog.
-                              type: string
-                            name:
-                              description: Name of the data cells filter.
-                              type: string
-                            tableCatalogId:
-                              description: ID of the catalog to which the table belongs.
-                              type: string
-                            tableName:
-                              description: Name of the table.
-                              type: string
-                          type: object
-                        type: array
+                        properties:
+                          databaseName:
+                            description: Database in the Glue Data Catalog.
+                            type: string
+                          name:
+                            description: Name of the data cells filter.
+                            type: string
+                          tableCatalogId:
+                            description: ID of the catalog to which the table belongs.
+                            type: string
+                          tableName:
+                            description: Name of the table.
+                            type: string
+                        type: object
                       dataLocation:
                         description: Location of an Amazon S3 path where permissions
                           are granted or revoked. See data_location Block for more
                           details.
-                        items:
-                          properties:
-                            catalogId:
-                              description: Identifier for the Data Catalog where the
-                                location is registered with Lake Formation. By default,
-                                it is the account ID of the caller.
-                              type: string
-                            resourceArn:
-                              description: ARN that uniquely identifies the data location
-                                resource.
-                              type: string
-                          type: object
-                        type: array
+                        properties:
+                          catalogId:
+                            description: Identifier for the Data Catalog where the
+                              location is registered with Lake Formation. By default,
+                              it is the account ID of the caller.
+                            type: string
+                          resourceArn:
+                            description: ARN that uniquely identifies the data location
+                              resource.
+                            type: string
+                        type: object
                       database:
                         description: Database for the resource. Unique to the Data
                           Catalog. A database is a set of associated table definitions
@@ -1804,48 +1782,44 @@ spec:
                       lfTagExpression:
                         description: Logical expression composed of one or more LF-Tag
                           key:value pairs. See lf_tag_expression Block for more details.
-                        items:
-                          properties:
-                            catalogId:
-                              description: Identifier for the Data Catalog where the
-                                location is registered with Lake Formation. By default,
-                                it is the account ID of the caller.
-                              type: string
-                            name:
-                              description: Name of the data cells filter.
-                              type: string
-                          type: object
-                        type: array
+                        properties:
+                          catalogId:
+                            description: Identifier for the Data Catalog where the
+                              location is registered with Lake Formation. By default,
+                              it is the account ID of the caller.
+                            type: string
+                          name:
+                            description: Name of the data cells filter.
+                            type: string
+                        type: object
                       lfTagPolicy:
                         description: List of LF-Tag conditions or saved LF-Tag expressions
                           that define a resource's LF-Tag policy. See lf_tag_policy
                           Block for more details.
-                        items:
-                          properties:
-                            catalogId:
-                              description: Identifier for the Data Catalog where the
-                                location is registered with Lake Formation. By default,
-                                it is the account ID of the caller.
+                        properties:
+                          catalogId:
+                            description: Identifier for the Data Catalog where the
+                              location is registered with Lake Formation. By default,
+                              it is the account ID of the caller.
+                            type: string
+                          expression:
+                            description: List of LF-tag conditions or a saved expression
+                              that apply to the resource's LF-Tag policy.
+                            items:
                               type: string
-                            expression:
-                              description: List of LF-tag conditions or a saved expression
-                                that apply to the resource's LF-Tag policy.
-                              items:
-                                type: string
-                              type: array
-                            expressionName:
-                              description: Name of the saved expression to match.
-                                If provided, permissions are granted to the Data Catalog
-                                resources whose assigned LF-Tags match the expression
-                                body of the saved expression under the provided expression
-                                name.
-                              type: string
-                            resourceType:
-                              description: Resource type for which the LF-tag policy
-                                applies.
-                              type: string
-                          type: object
-                        type: array
+                            type: array
+                          expressionName:
+                            description: Name of the saved expression to match. If
+                              provided, permissions are granted to the Data Catalog
+                              resources whose assigned LF-Tags match the expression
+                              body of the saved expression under the provided expression
+                              name.
+                            type: string
+                          resourceType:
+                            description: Resource type for which the LF-tag policy
+                              applies.
+                            type: string
+                        type: object
                       table:
                         description: Table for the resource. A table is a metadata
                           definition that represents your data. You can Grant and

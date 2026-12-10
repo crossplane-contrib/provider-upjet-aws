@@ -8,8 +8,8 @@ import (
 	"context"
 	"fmt"
 	"hash/crc32"
-	"sort"
-	"strconv"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/crossplane/crossplane-runtime/v2/pkg/errors"
@@ -246,11 +246,10 @@ var TerraformPluginFrameworkExternalNameConfigs = map[string]config.ExternalName
 	"aws_lakeformation_data_cells_filter": config.TemplatedStringAsIdentifier("", "{{ (index .parameters.table_data 0).database_name }},{{ (index .parameters.table_data 0).name }},{{ (index .parameters.table_data 0).table_catalog_id }},{{ (index .parameters.table_data 0).table_name }}"),
 	// Imported using catalog_id. Framework resource without an id attribute.
 	"aws_lakeformation_identity_center_configuration": frameworkParameterAsIdentifier("catalog_id"),
-	// Imported using name,catalog_id. Framework resource without an id attribute;
-	// the external name is name and catalog_id comes from spec.
-	"aws_lakeformation_lf_tag_expression": frameworkParameterAsIdentifier("name"),
-	// No import. Framework resource without an id attribute; the external name
-	// is "<principal>,<resource type>,<resource fields...>" built from the state.
+	// Imported using name,catalog_id. Framework resource without an id attribute.
+	"aws_lakeformation_lf_tag_expression": lakeformationLFTagExpression(),
+	// No import. Framework resource without an id attribute; the external name is the
+	// principal followed by the resource_data fields as sorted path=value pairs (see lakeformationOptIn).
 	"aws_lakeformation_opt_in": lakeformationOptIn(),
 	// No import. The id is a hash of the create input; Read uses only the parameters.
 	"aws_lakeformation_resource_lf_tag": frameworkComputedIdentifierReadByParameters("id", "0"),
@@ -4325,97 +4324,126 @@ func glueCatalogTableOptimizer() config.ExternalName {
 	return e
 }
 
-const (
-	lakeformationOptInCatalogID    = "catalog_id"
-	lakeformationOptInDatabaseName = "database_name"
-	lakeformationOptInName         = "name"
-)
-
-var lakeformationOptInVariants = []struct {
-	name   string
-	fields []string
-}{
-	{name: "catalog", fields: []string{"id"}},
-	{name: "data_cells_filter", fields: []string{"table_catalog_id", lakeformationOptInDatabaseName, "table_name", lakeformationOptInName}},
-	{name: "data_location", fields: []string{lakeformationOptInCatalogID, "resource_arn"}},
-	{name: "database", fields: []string{lakeformationOptInCatalogID, lakeformationOptInName}},
-	{name: "lf_tag", fields: []string{lakeformationOptInCatalogID, "key", "values"}},
-	{name: "lf_tag_expression", fields: []string{lakeformationOptInCatalogID, lakeformationOptInName}},
-	{name: "lf_tag_policy", fields: []string{lakeformationOptInCatalogID, "resource_type", "expression_name", "expression"}},
-	{name: "table", fields: []string{lakeformationOptInCatalogID, lakeformationOptInDatabaseName, lakeformationOptInName, "wildcard"}},
-	{name: "table_with_columns", fields: []string{lakeformationOptInCatalogID, lakeformationOptInDatabaseName, lakeformationOptInName, "column_names"}},
-}
-
-func lakeformationOptInValue(v any) string {
+// lakeformationOptInFlatten renders a state value as sorted "path=value" pairs.
+// A one-element list of objects and the object itself give the same output,
+// unset values are skipped, and a set block without set fields is kept as its path.
+func lakeformationOptInFlatten(prefix string, v any, out *[]string) {
 	switch t := v.(type) {
 	case nil:
-		return ""
-	case string:
-		return t
-	case bool:
-		return strconv.FormatBool(t)
+	case map[string]any:
+		lakeformationOptInFlattenObject(prefix, t, out)
 	case []any:
-		strs := make([]string, len(t))
-		for i, el := range t {
-			strs[i] = lakeformationOptInValue(el)
+		lakeformationOptInFlattenList(prefix, t, out)
+	case bool:
+		if t {
+			*out = append(*out, prefix+"=true")
 		}
-		sort.Strings(strs)
-		return strings.Join(strs, "|")
 	default:
-		return fmt.Sprintf("%v", t)
+		if s := fmt.Sprintf("%v", t); s != "" {
+			*out = append(*out, prefix+"="+s)
+		}
 	}
 }
 
-// lakeformationOptInFirstBlock reads a block from list-shaped (create) or embedded-object (observe) state.
-func lakeformationOptInFirstBlock(v any) (map[string]any, bool) {
-	switch t := v.(type) {
-	case map[string]any:
-		return t, t != nil
-	case []any:
-		if len(t) == 0 {
-			return nil, false
+// lakeformationOptInFlattenObject flattens an object's fields under prefix; a
+// nested object without set fields is kept as its bare path, e.g. an empty catalog.
+func lakeformationOptInFlattenObject(prefix string, t map[string]any, out *[]string) {
+	n := len(*out)
+	for _, k := range slices.Sorted(maps.Keys(t)) {
+		p := k
+		if prefix != "" {
+			p = prefix + "." + k
 		}
-		block, ok := t[0].(map[string]any)
-		return block, ok
-	default:
-		return nil, false
+		lakeformationOptInFlatten(p, t[k], out)
+	}
+	if prefix != "" && len(*out) == n {
+		*out = append(*out, prefix)
+	}
+}
+
+// lakeformationOptInFlattenList flattens a list: objects as their fields under
+// prefix, scalars as one sorted "prefix=a|b" pair.
+func lakeformationOptInFlattenList(prefix string, t []any, out *[]string) {
+	var scalars []string
+	for _, el := range t {
+		if _, ok := el.(map[string]any); ok {
+			lakeformationOptInFlatten(prefix, el, out)
+			continue
+		}
+		if s := fmt.Sprintf("%v", el); el != nil && s != "" {
+			scalars = append(scalars, s)
+		}
+	}
+	if len(scalars) > 0 {
+		slices.Sort(scalars)
+		*out = append(*out, prefix+"="+strings.Join(scalars, "|"))
 	}
 }
 
 // lakeformationOptIn handles the external-name of the aws_lakeformation_opt_in
-// resource, built as "<principal>,<resource type>,<resource fields...>" from
-// the Terraform state because the resource has no "id" attribute.
+// resource, built as "<principal>,<resource_data path=value pairs...>" from the
+// Terraform state because the resource has no "id" attribute.
 func lakeformationOptIn() config.ExternalName {
 	e := config.IdentifierFromProvider
 	e.GetIDFn = func(_ context.Context, _ string, _ map[string]any, _ map[string]any) (string, error) {
 		return "", nil
 	}
 	e.GetExternalNameFn = func(tfstate map[string]any) (string, error) {
-		principal, ok := lakeformationOptInFirstBlock(tfstate["principal"])
-		if !ok {
-			return "", errors.New("cannot find principal in the Terraform state")
+		var pairs []string
+		lakeformationOptInFlatten("", tfstate["principal"], &pairs)
+		var principal string
+		for _, p := range pairs {
+			if v, ok := strings.CutPrefix(p, "data_lake_principal_identifier="); ok {
+				principal = v
+				break
+			}
 		}
-		identifier, _ := principal["data_lake_principal_identifier"].(string)
-		if identifier == "" {
+		if principal == "" {
 			return "", errors.New("cannot find principal.data_lake_principal_identifier in the Terraform state")
 		}
-		rd, ok := lakeformationOptInFirstBlock(tfstate["resource_data"])
-		if !ok {
-			return "", errors.New("cannot find resource_data in the Terraform state")
+		var res []string
+		lakeformationOptInFlatten("", tfstate["resource_data"], &res)
+		if len(res) == 0 {
+			return "", errors.New("cannot find a resource in resource_data in the Terraform state")
 		}
-		for _, variant := range lakeformationOptInVariants {
-			block, ok := lakeformationOptInFirstBlock(rd[variant.name])
+		return principal + "," + strings.Join(res, ","), nil
+	}
+	return e
+}
+
+// lakeformationLFTagExpression uses the import ID "name,catalog_id" as the external name.
+func lakeformationLFTagExpression() config.ExternalName {
+	e := config.IdentifierFromProvider
+	const sep = ","
+	keys := []string{"name", "catalog_id"}
+	e.GetExternalNameFn = func(tfstate map[string]interface{}) (string, error) {
+		vals := make([]string, len(keys))
+		for i, key := range keys {
+			val, ok := tfstate[key]
 			if !ok {
-				continue
+				return "", errors.Errorf("%q is missing from tfstate", key)
 			}
-			parts := make([]string, 0, len(variant.fields)+2)
-			parts = append(parts, identifier, variant.name)
-			for _, f := range variant.fields {
-				parts = append(parts, lakeformationOptInValue(block[f]))
+			s, ok := val.(string)
+			if !ok || s == "" {
+				return "", errors.Errorf("%q in tfstate must be a non-empty string", key)
 			}
-			return strings.Join(parts, ","), nil
+			vals[i] = s
 		}
-		return "", errors.New("cannot find a known resource_data variant in the Terraform state")
+		return strings.Join(vals, sep), nil
+	}
+	e.SetIdentifierArgumentFn = func(base map[string]interface{}, externalName string) {
+		if externalName == "" {
+			return
+		}
+		extNameParts := strings.Split(externalName, sep)
+		if len(extNameParts) != len(keys) {
+			return
+		}
+		for i, key := range keys {
+			if _, ok := base[key]; !ok {
+				base[key] = extNameParts[i]
+			}
+		}
 	}
 	return e
 }

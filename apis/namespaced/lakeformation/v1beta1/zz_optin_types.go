@@ -408,13 +408,13 @@ type ResourceDataDataCellsFilterParameters struct {
 type ResourceDataInitParameters struct {
 
 	// Identifier for the Data Catalog. By default, the account ID. The Data Catalog is the persistent metadata store. It contains database definitions, table definitions, and other control information to manage your Lake Formation environment. See catalog Block for more details.
-	Catalog []CatalogInitParameters `json:"catalog,omitempty" tf:"catalog,omitempty"`
+	Catalog *CatalogInitParameters `json:"catalog,omitempty" tf:"catalog,omitempty"`
 
 	// Data cell filter. See data_cells_filter Block for more details.
-	DataCellsFilter []ResourceDataDataCellsFilterInitParameters `json:"dataCellsFilter,omitempty" tf:"data_cells_filter,omitempty"`
+	DataCellsFilter *ResourceDataDataCellsFilterInitParameters `json:"dataCellsFilter,omitempty" tf:"data_cells_filter,omitempty"`
 
 	// Location of an Amazon S3 path where permissions are granted or revoked. See data_location Block for more details.
-	DataLocation []DataLocationInitParameters `json:"dataLocation,omitempty" tf:"data_location,omitempty"`
+	DataLocation *DataLocationInitParameters `json:"dataLocation,omitempty" tf:"data_location,omitempty"`
 
 	// Database for the resource. Unique to the Data Catalog. A database is a set of associated table definitions organized into a logical group. You can Grant and Revoke database permissions to a principal. See database Block for more details.
 	Database *DatabaseInitParameters `json:"database,omitempty" tf:"database,omitempty"`
@@ -423,10 +423,10 @@ type ResourceDataInitParameters struct {
 	LfTag *LfTagInitParameters `json:"lfTag,omitempty" tf:"lf_tag,omitempty"`
 
 	// Logical expression composed of one or more LF-Tag key:value pairs. See lf_tag_expression Block for more details.
-	LfTagExpression []LfTagExpressionInitParameters `json:"lfTagExpression,omitempty" tf:"lf_tag_expression,omitempty"`
+	LfTagExpression *LfTagExpressionInitParameters `json:"lfTagExpression,omitempty" tf:"lf_tag_expression,omitempty"`
 
 	// List of LF-Tag conditions or saved LF-Tag expressions that define a resource's LF-Tag policy. See lf_tag_policy Block for more details.
-	LfTagPolicy []LfTagPolicyInitParameters `json:"lfTagPolicy,omitempty" tf:"lf_tag_policy,omitempty"`
+	LfTagPolicy *LfTagPolicyInitParameters `json:"lfTagPolicy,omitempty" tf:"lf_tag_policy,omitempty"`
 
 	// Table for the resource. A table is a metadata definition that represents your data. You can Grant and Revoke table privileges to a principal. See table Block for more details.
 	Table *TableInitParameters `json:"table,omitempty" tf:"table,omitempty"`
@@ -438,13 +438,13 @@ type ResourceDataInitParameters struct {
 type ResourceDataObservation struct {
 
 	// Identifier for the Data Catalog. By default, the account ID. The Data Catalog is the persistent metadata store. It contains database definitions, table definitions, and other control information to manage your Lake Formation environment. See catalog Block for more details.
-	Catalog []CatalogObservation `json:"catalog,omitempty" tf:"catalog,omitempty"`
+	Catalog *CatalogObservation `json:"catalog,omitempty" tf:"catalog,omitempty"`
 
 	// Data cell filter. See data_cells_filter Block for more details.
-	DataCellsFilter []ResourceDataDataCellsFilterObservation `json:"dataCellsFilter,omitempty" tf:"data_cells_filter,omitempty"`
+	DataCellsFilter *ResourceDataDataCellsFilterObservation `json:"dataCellsFilter,omitempty" tf:"data_cells_filter,omitempty"`
 
 	// Location of an Amazon S3 path where permissions are granted or revoked. See data_location Block for more details.
-	DataLocation []DataLocationObservation `json:"dataLocation,omitempty" tf:"data_location,omitempty"`
+	DataLocation *DataLocationObservation `json:"dataLocation,omitempty" tf:"data_location,omitempty"`
 
 	// Database for the resource. Unique to the Data Catalog. A database is a set of associated table definitions organized into a logical group. You can Grant and Revoke database permissions to a principal. See database Block for more details.
 	Database *DatabaseObservation `json:"database,omitempty" tf:"database,omitempty"`
@@ -453,10 +453,10 @@ type ResourceDataObservation struct {
 	LfTag *LfTagObservation `json:"lfTag,omitempty" tf:"lf_tag,omitempty"`
 
 	// Logical expression composed of one or more LF-Tag key:value pairs. See lf_tag_expression Block for more details.
-	LfTagExpression []LfTagExpressionObservation `json:"lfTagExpression,omitempty" tf:"lf_tag_expression,omitempty"`
+	LfTagExpression *LfTagExpressionObservation `json:"lfTagExpression,omitempty" tf:"lf_tag_expression,omitempty"`
 
 	// List of LF-Tag conditions or saved LF-Tag expressions that define a resource's LF-Tag policy. See lf_tag_policy Block for more details.
-	LfTagPolicy []LfTagPolicyObservation `json:"lfTagPolicy,omitempty" tf:"lf_tag_policy,omitempty"`
+	LfTagPolicy *LfTagPolicyObservation `json:"lfTagPolicy,omitempty" tf:"lf_tag_policy,omitempty"`
 
 	// Table for the resource. A table is a metadata definition that represents your data. You can Grant and Revoke table privileges to a principal. See table Block for more details.
 	Table *TableObservation `json:"table,omitempty" tf:"table,omitempty"`
@@ -469,15 +469,15 @@ type ResourceDataParameters struct {
 
 	// Identifier for the Data Catalog. By default, the account ID. The Data Catalog is the persistent metadata store. It contains database definitions, table definitions, and other control information to manage your Lake Formation environment. See catalog Block for more details.
 	// +kubebuilder:validation:Optional
-	Catalog []CatalogParameters `json:"catalog,omitempty" tf:"catalog,omitempty"`
+	Catalog *CatalogParameters `json:"catalog,omitempty" tf:"catalog,omitempty"`
 
 	// Data cell filter. See data_cells_filter Block for more details.
 	// +kubebuilder:validation:Optional
-	DataCellsFilter []ResourceDataDataCellsFilterParameters `json:"dataCellsFilter,omitempty" tf:"data_cells_filter,omitempty"`
+	DataCellsFilter *ResourceDataDataCellsFilterParameters `json:"dataCellsFilter,omitempty" tf:"data_cells_filter,omitempty"`
 
 	// Location of an Amazon S3 path where permissions are granted or revoked. See data_location Block for more details.
 	// +kubebuilder:validation:Optional
-	DataLocation []DataLocationParameters `json:"dataLocation,omitempty" tf:"data_location,omitempty"`
+	DataLocation *DataLocationParameters `json:"dataLocation,omitempty" tf:"data_location,omitempty"`
 
 	// Database for the resource. Unique to the Data Catalog. A database is a set of associated table definitions organized into a logical group. You can Grant and Revoke database permissions to a principal. See database Block for more details.
 	// +kubebuilder:validation:Optional
@@ -489,11 +489,11 @@ type ResourceDataParameters struct {
 
 	// Logical expression composed of one or more LF-Tag key:value pairs. See lf_tag_expression Block for more details.
 	// +kubebuilder:validation:Optional
-	LfTagExpression []LfTagExpressionParameters `json:"lfTagExpression,omitempty" tf:"lf_tag_expression,omitempty"`
+	LfTagExpression *LfTagExpressionParameters `json:"lfTagExpression,omitempty" tf:"lf_tag_expression,omitempty"`
 
 	// List of LF-Tag conditions or saved LF-Tag expressions that define a resource's LF-Tag policy. See lf_tag_policy Block for more details.
 	// +kubebuilder:validation:Optional
-	LfTagPolicy []LfTagPolicyParameters `json:"lfTagPolicy,omitempty" tf:"lf_tag_policy,omitempty"`
+	LfTagPolicy *LfTagPolicyParameters `json:"lfTagPolicy,omitempty" tf:"lf_tag_policy,omitempty"`
 
 	// Table for the resource. A table is a metadata definition that represents your data. You can Grant and Revoke table privileges to a principal. See table Block for more details.
 	// +kubebuilder:validation:Optional
@@ -746,6 +746,7 @@ type OptIn struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 	// +kubebuilder:validation:XValidation:rule="!('*' in self.managementPolicies || 'Create' in self.managementPolicies || 'Update' in self.managementPolicies) || has(self.forProvider.principal) || (has(self.initProvider) && has(self.initProvider.principal))",message="spec.forProvider.principal is a required parameter"
+	// +kubebuilder:validation:XValidation:rule="!('*' in self.managementPolicies || 'Create' in self.managementPolicies || 'Update' in self.managementPolicies) || has(self.forProvider.resourceData) || (has(self.initProvider) && has(self.initProvider.resourceData))",message="spec.forProvider.resourceData is a required parameter"
 	Spec   OptInSpec   `json:"spec"`
 	Status OptInStatus `json:"status,omitempty"`
 }

@@ -260,26 +260,26 @@ func (mg *OptIn) ResolveReferences(ctx context.Context, c client.Reader) error {
 
 	}
 	if mg.Spec.ForProvider.ResourceData != nil {
-		for i4 := 0; i4 < len(mg.Spec.ForProvider.ResourceData.DataLocation); i4++ {
+		if mg.Spec.ForProvider.ResourceData.DataLocation != nil {
 			{
 				m, l, err = apisresolver.GetManagedResource("lakeformation.aws.m.upbound.io", "v1beta1", "Resource", "ResourceList")
 				if err != nil {
 					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 				}
 				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
-					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ResourceData.DataLocation[i4].ResourceArn),
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ResourceData.DataLocation.ResourceArn),
 					Extract:      resource.ExtractParamPath("arn", false),
 					Namespace:    mg.GetNamespace(),
-					Reference:    mg.Spec.ForProvider.ResourceData.DataLocation[i4].ResourceArnRef,
-					Selector:     mg.Spec.ForProvider.ResourceData.DataLocation[i4].ResourceArnSelector,
+					Reference:    mg.Spec.ForProvider.ResourceData.DataLocation.ResourceArnRef,
+					Selector:     mg.Spec.ForProvider.ResourceData.DataLocation.ResourceArnSelector,
 					To:           reference.To{List: l, Managed: m},
 				})
 			}
 			if err != nil {
-				return errors.Wrap(err, "mg.Spec.ForProvider.ResourceData.DataLocation[i4].ResourceArn")
+				return errors.Wrap(err, "mg.Spec.ForProvider.ResourceData.DataLocation.ResourceArn")
 			}
-			mg.Spec.ForProvider.ResourceData.DataLocation[i4].ResourceArn = reference.ToPtrValue(rsp.ResolvedValue)
-			mg.Spec.ForProvider.ResourceData.DataLocation[i4].ResourceArnRef = rsp.ResolvedReference
+			mg.Spec.ForProvider.ResourceData.DataLocation.ResourceArn = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.ResourceData.DataLocation.ResourceArnRef = rsp.ResolvedReference
 
 		}
 	}
@@ -426,26 +426,26 @@ func (mg *OptIn) ResolveReferences(ctx context.Context, c client.Reader) error {
 
 	}
 	if mg.Spec.InitProvider.ResourceData != nil {
-		for i4 := 0; i4 < len(mg.Spec.InitProvider.ResourceData.DataLocation); i4++ {
+		if mg.Spec.InitProvider.ResourceData.DataLocation != nil {
 			{
 				m, l, err = apisresolver.GetManagedResource("lakeformation.aws.m.upbound.io", "v1beta1", "Resource", "ResourceList")
 				if err != nil {
 					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 				}
 				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
-					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ResourceData.DataLocation[i4].ResourceArn),
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ResourceData.DataLocation.ResourceArn),
 					Extract:      resource.ExtractParamPath("arn", false),
 					Namespace:    mg.GetNamespace(),
-					Reference:    mg.Spec.InitProvider.ResourceData.DataLocation[i4].ResourceArnRef,
-					Selector:     mg.Spec.InitProvider.ResourceData.DataLocation[i4].ResourceArnSelector,
+					Reference:    mg.Spec.InitProvider.ResourceData.DataLocation.ResourceArnRef,
+					Selector:     mg.Spec.InitProvider.ResourceData.DataLocation.ResourceArnSelector,
 					To:           reference.To{List: l, Managed: m},
 				})
 			}
 			if err != nil {
-				return errors.Wrap(err, "mg.Spec.InitProvider.ResourceData.DataLocation[i4].ResourceArn")
+				return errors.Wrap(err, "mg.Spec.InitProvider.ResourceData.DataLocation.ResourceArn")
 			}
-			mg.Spec.InitProvider.ResourceData.DataLocation[i4].ResourceArn = reference.ToPtrValue(rsp.ResolvedValue)
-			mg.Spec.InitProvider.ResourceData.DataLocation[i4].ResourceArnRef = rsp.ResolvedReference
+			mg.Spec.InitProvider.ResourceData.DataLocation.ResourceArn = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.ResourceData.DataLocation.ResourceArnRef = rsp.ResolvedReference
 
 		}
 	}

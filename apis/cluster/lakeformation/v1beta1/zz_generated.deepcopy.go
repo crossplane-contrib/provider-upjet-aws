@@ -3510,24 +3510,18 @@ func (in *ResourceDataInitParameters) DeepCopyInto(out *ResourceDataInitParamete
 	*out = *in
 	if in.Catalog != nil {
 		in, out := &in.Catalog, &out.Catalog
-		*out = make([]CatalogInitParameters, len(*in))
-		for i := range *in {
-			(*in)[i].DeepCopyInto(&(*out)[i])
-		}
+		*out = new(CatalogInitParameters)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.DataCellsFilter != nil {
 		in, out := &in.DataCellsFilter, &out.DataCellsFilter
-		*out = make([]ResourceDataDataCellsFilterInitParameters, len(*in))
-		for i := range *in {
-			(*in)[i].DeepCopyInto(&(*out)[i])
-		}
+		*out = new(ResourceDataDataCellsFilterInitParameters)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.DataLocation != nil {
 		in, out := &in.DataLocation, &out.DataLocation
-		*out = make([]ResourceDataDataLocationInitParameters, len(*in))
-		for i := range *in {
-			(*in)[i].DeepCopyInto(&(*out)[i])
-		}
+		*out = new(ResourceDataDataLocationInitParameters)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.Database != nil {
 		in, out := &in.Database, &out.Database
@@ -3541,17 +3535,13 @@ func (in *ResourceDataInitParameters) DeepCopyInto(out *ResourceDataInitParamete
 	}
 	if in.LfTagExpression != nil {
 		in, out := &in.LfTagExpression, &out.LfTagExpression
-		*out = make([]LfTagExpressionInitParameters, len(*in))
-		for i := range *in {
-			(*in)[i].DeepCopyInto(&(*out)[i])
-		}
+		*out = new(LfTagExpressionInitParameters)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.LfTagPolicy != nil {
 		in, out := &in.LfTagPolicy, &out.LfTagPolicy
-		*out = make([]ResourceDataLfTagPolicyInitParameters, len(*in))
-		for i := range *in {
-			(*in)[i].DeepCopyInto(&(*out)[i])
-		}
+		*out = new(ResourceDataLfTagPolicyInitParameters)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.Table != nil {
 		in, out := &in.Table, &out.Table
@@ -3811,24 +3801,18 @@ func (in *ResourceDataObservation) DeepCopyInto(out *ResourceDataObservation) {
 	*out = *in
 	if in.Catalog != nil {
 		in, out := &in.Catalog, &out.Catalog
-		*out = make([]CatalogObservation, len(*in))
-		for i := range *in {
-			(*in)[i].DeepCopyInto(&(*out)[i])
-		}
+		*out = new(CatalogObservation)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.DataCellsFilter != nil {
 		in, out := &in.DataCellsFilter, &out.DataCellsFilter
-		*out = make([]ResourceDataDataCellsFilterObservation, len(*in))
-		for i := range *in {
-			(*in)[i].DeepCopyInto(&(*out)[i])
-		}
+		*out = new(ResourceDataDataCellsFilterObservation)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.DataLocation != nil {
 		in, out := &in.DataLocation, &out.DataLocation
-		*out = make([]ResourceDataDataLocationObservation, len(*in))
-		for i := range *in {
-			(*in)[i].DeepCopyInto(&(*out)[i])
-		}
+		*out = new(ResourceDataDataLocationObservation)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.Database != nil {
 		in, out := &in.Database, &out.Database
@@ -3842,17 +3826,13 @@ func (in *ResourceDataObservation) DeepCopyInto(out *ResourceDataObservation) {
 	}
 	if in.LfTagExpression != nil {
 		in, out := &in.LfTagExpression, &out.LfTagExpression
-		*out = make([]LfTagExpressionObservation, len(*in))
-		for i := range *in {
-			(*in)[i].DeepCopyInto(&(*out)[i])
-		}
+		*out = new(LfTagExpressionObservation)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.LfTagPolicy != nil {
 		in, out := &in.LfTagPolicy, &out.LfTagPolicy
-		*out = make([]ResourceDataLfTagPolicyObservation, len(*in))
-		for i := range *in {
-			(*in)[i].DeepCopyInto(&(*out)[i])
-		}
+		*out = new(ResourceDataLfTagPolicyObservation)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.Table != nil {
 		in, out := &in.Table, &out.Table
@@ -3881,24 +3861,18 @@ func (in *ResourceDataParameters) DeepCopyInto(out *ResourceDataParameters) {
 	*out = *in
 	if in.Catalog != nil {
 		in, out := &in.Catalog, &out.Catalog
-		*out = make([]CatalogParameters, len(*in))
-		for i := range *in {
-			(*in)[i].DeepCopyInto(&(*out)[i])
-		}
+		*out = new(CatalogParameters)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.DataCellsFilter != nil {
 		in, out := &in.DataCellsFilter, &out.DataCellsFilter
-		*out = make([]ResourceDataDataCellsFilterParameters, len(*in))
-		for i := range *in {
-			(*in)[i].DeepCopyInto(&(*out)[i])
-		}
+		*out = new(ResourceDataDataCellsFilterParameters)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.DataLocation != nil {
 		in, out := &in.DataLocation, &out.DataLocation
-		*out = make([]ResourceDataDataLocationParameters, len(*in))
-		for i := range *in {
-			(*in)[i].DeepCopyInto(&(*out)[i])
-		}
+		*out = new(ResourceDataDataLocationParameters)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.Database != nil {
 		in, out := &in.Database, &out.Database
@@ -3912,17 +3886,13 @@ func (in *ResourceDataParameters) DeepCopyInto(out *ResourceDataParameters) {
 	}
 	if in.LfTagExpression != nil {
 		in, out := &in.LfTagExpression, &out.LfTagExpression
-		*out = make([]LfTagExpressionParameters, len(*in))
-		for i := range *in {
-			(*in)[i].DeepCopyInto(&(*out)[i])
-		}
+		*out = new(LfTagExpressionParameters)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.LfTagPolicy != nil {
 		in, out := &in.LfTagPolicy, &out.LfTagPolicy
-		*out = make([]ResourceDataLfTagPolicyParameters, len(*in))
-		for i := range *in {
-			(*in)[i].DeepCopyInto(&(*out)[i])
-		}
+		*out = new(ResourceDataLfTagPolicyParameters)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.Table != nil {
 		in, out := &in.Table, &out.Table
