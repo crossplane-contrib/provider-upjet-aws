@@ -344,6 +344,8 @@ var TerraformPluginFrameworkExternalNameConfigs = map[string]config.ExternalName
 
 	// rds
 	//
+	// aws_rds_integration can be imported using the integration ARN
+	"aws_rds_integration": rdsIntegration(),
 	// aws_rds_instance_state import format: rdsInstanceId-12345678
 	"aws_rds_instance_state": rdsInstanceState(),
 
@@ -2418,6 +2420,8 @@ var TerraformPluginSDKExternalNameConfigs = map[string]config.ExternalName{
 	"aws_redshift_hsm_configuration": config.ParameterAsIdentifier("hsm_configuration_identifier"),
 	// Redshift Parameter Groups can be imported using the name
 	"aws_redshift_parameter_group": config.IdentifierFromProvider,
+	// Redshift Resource Policies can be imported using the resource ARN
+	"aws_redshift_resource_policy": config.IdentifierFromProvider,
 	// Redshift Scheduled Action can be imported using the name
 	"aws_redshift_scheduled_action": config.NameAsIdentifier,
 	// Redshift Snapshot Copy Grants support import by name
@@ -3502,6 +3506,31 @@ func frameworkComputedARNIdentifier(service, identifier, resourcePath string) co
 	)
 	en.TFPluginFrameworkOptions.ComputedIdentifierAttributes = []string{identifier}
 	return en
+}
+
+// rdsIntegration handles aws_rds_integration which uses @ArnIdentity in the
+// Terraform provider: the integration ARN is the identity and the "id"
+// attribute is a deprecated duplicate of it. The resource Read looks up the
+// integration by "id", so a region-aware stub with a UUID-shaped integration
+// identifier must be used as the ID on the initial read. A stub without the
+// identifier is not a valid integration ARN and AWS may reject it instead of
+// returning IntegrationNotFoundFault.
+func rdsIntegration() config.ExternalName {
+	// Integration identifiers are UUIDs. This value cannot identify a real
+	// integration, even when combined with a real account and region.
+	const stubIntegrationID = "00000000-0000-0000-0000-000000000000"
+	e := frameworkComputedARNIdentifier("rds", "arn", "integration:"+stubIntegrationID)
+	getID := e.GetIDFn
+	e.GetIDFn = func(ctx context.Context, externalName string, parameters map[string]any, setup map[string]any) (string, error) {
+		if externalName != "" {
+			return getID(ctx, externalName, parameters, setup)
+		}
+		if region, _ := parameters["region"].(string); region != "" {
+			return fmt.Sprintf("arn:aws:rds:%s:000000000000:integration:%s", region, stubIntegrationID), nil
+		}
+		return getID(ctx, externalName, parameters, setup)
+	}
+	return e
 }
 
 // s3vectorsPolicyIdentifier handles VectorBucketPolicy where vector_bucket_arn
