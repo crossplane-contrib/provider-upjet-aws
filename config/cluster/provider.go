@@ -11,6 +11,7 @@ import (
 	"github.com/upbound/provider-aws/v2/config/cluster/amp"
 	"github.com/upbound/provider-aws/v2/config/cluster/apigateway"
 	"github.com/upbound/provider-aws/v2/config/cluster/apigatewayv2"
+	"github.com/upbound/provider-aws/v2/config/cluster/appautoscaling"
 	"github.com/upbound/provider-aws/v2/config/cluster/apprunner"
 	"github.com/upbound/provider-aws/v2/config/cluster/appstream"
 	"github.com/upbound/provider-aws/v2/config/cluster/athena"
@@ -124,6 +125,7 @@ func init() {
 	ProviderConfiguration.AddConfig(amp.Configure)
 	ProviderConfiguration.AddConfig(apigateway.Configure)
 	ProviderConfiguration.AddConfig(apigatewayv2.Configure)
+	ProviderConfiguration.AddConfig(appautoscaling.Configure)
 	ProviderConfiguration.AddConfig(apprunner.Configure)
 	ProviderConfiguration.AddConfig(appstream.Configure)
 	ProviderConfiguration.AddConfig(athena.Configure)
