@@ -285,7 +285,8 @@ cluster-admin.
 
 A note on revocation: the provider caches the AWS credentials obtained for a
 `ProviderConfig` and refreshes them shortly before they expire (the STS
-default validity is 1 hour). Deleting the referenced `ServiceAccount`, or
+default validity is 1 hour for WebIdentity, 15 minutes when additional roles are chained).
+Deleting the referenced `ServiceAccount`, or
 revoking the provider's `serviceaccounts/token` permission, therefore takes
 effect at the next credential refresh — within the lifetime of the
 already-issued STS credentials — rather than immediately. This mirrors the
