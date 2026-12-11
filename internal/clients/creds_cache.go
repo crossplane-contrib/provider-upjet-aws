@@ -437,9 +437,10 @@ var fingerprintKey = []byte(rand.Text())
 // fingerprint to the very same cache key component, so their digests must not
 // be able to collide across sources even when they digest the same bytes.
 const (
-	fpDomainStaticCreds      = "static-creds"
-	fpDomainWebIdentityToken = "web-identity-token"
-	fpDomainIRSA             = "irsa"
+	fpDomainStaticCreds         = "static-creds"
+	fpDomainWebIdentityToken    = "web-identity-token"
+	fpDomainIRSA                = "irsa"
+	fpDomainServiceAccountToken = "serviceaccount-token"
 )
 
 // fingerprintMaterial returns a non-reversible, domain-separated digest of the

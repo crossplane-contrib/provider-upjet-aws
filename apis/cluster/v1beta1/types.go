@@ -94,9 +94,10 @@ type AssumeRoleWithWebIdentityOptions struct {
 // TODO: can be later expanded to use by inlining xpv2.CommonCredentialSelectors,
 // Env configuration is intentionally left out to not cause ambiguity
 // with the deprecated direct configuration with environment variables.
+// +kubebuilder:validation:XValidation:rule="(self.source == 'ServiceAccount') == has(self.serviceAccountRef)",message="serviceAccountRef must be set if and only if source is 'ServiceAccount'"
 type WebIdentityTokenConfig struct {
 	// Source is the source of the web identity token.
-	// +kubebuilder:validation:Enum=Secret;Filesystem
+	// +kubebuilder:validation:Enum=Secret;Filesystem;ServiceAccount
 	Source xpv2.CredentialsSource `json:"source"`
 	// A SecretRef is a reference to a secret key that contains the credentials
 	// that must be used to obtain the web identity token.
@@ -106,10 +107,16 @@ type WebIdentityTokenConfig struct {
 	// must be used to obtain the web identity token.
 	// +optional
 	Fs *xpv2.FsSelector `json:"fs,omitempty"`
+	// ServiceAccountRef references a Kubernetes ServiceAccount whose token,
+	// obtained via the TokenRequest API, is used as the web identity token.
+	// Only consulted when source is "ServiceAccount".
+	// +optional
+	ServiceAccountRef *ServiceAccountReference `json:"serviceAccountRef,omitempty"`
 }
 
 // Upbound defines the options for authenticating using Upbound as an identity
 // provider.
+// +kubebuilder:validation:XValidation:rule="!has(self.webIdentity) || !has(self.webIdentity.tokenConfig) || self.webIdentity.tokenConfig.source != 'ServiceAccount'",message="the Upbound credential source does not support the ServiceAccount token source"
 type Upbound struct {
 	// WebIdentity defines the options for assuming an IAM role with a Web
 	// Identity.
@@ -226,6 +233,26 @@ type Tag struct {
 	// Value of the tag.
 	// Value is a required field
 	Value *string `json:"value"`
+}
+
+// ServiceAccountReference references a Kubernetes ServiceAccount whose token,
+// obtained via the TokenRequest API, is used as the web identity token for
+// AssumeRoleWithWebIdentity.
+type ServiceAccountReference struct {
+	// Name of the ServiceAccount.
+	// +kubebuilder:validation:MinLength=1
+	Name string `json:"name"`
+
+	// Namespace of the ServiceAccount.
+	// +kubebuilder:validation:MinLength=1
+	Namespace string `json:"namespace"`
+
+	// Audience is the intended audience of the requested ServiceAccount token.
+	// It must match the audience configured in the AWS IAM OIDC identity
+	// provider's trust policy, and is "sts.amazonaws.com" by convention.
+	// +optional
+	// +kubebuilder:default="sts.amazonaws.com"
+	Audience string `json:"audience,omitempty"`
 }
 
 // ProviderCredentials required to authenticate.
