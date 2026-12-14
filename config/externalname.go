@@ -2893,7 +2893,7 @@ var TerraformPluginSDKExternalNameConfigs = map[string]config.ExternalName{
 	"aws_signer_signing_profile": config.NameAsIdentifier,
 	// Signer signing profile permission statements can be imported using profile_name/statement_id
 	// Example: prod_profile_DdW3Mk1foYL88fajut4mTVFGpuwfd4ACO6ANL0D1uIj7lrn8adK/ProdAccountStartSigningJobStatementId
-	"aws_signer_signing_profile_permission": config.TemplatedStringAsIdentifier("", "{{ .parameters.profile_name }}/{{ .parameters.statement_id }}"),
+	"aws_signer_signing_profile_permission": TemplatedStringAsIdentifierWithNoName("{{ .parameters.profile_name }}/{{ .parameters.statement_id }}"),
 
 	// sns
 	//
