@@ -15,7 +15,7 @@ spec:
   forProvider:
     dataRetention: 7
     disabled: false
-    region: us-west-1
+    region: us-east-1
     streamingNotificationTargets:
       - SQS
     voiceConnectorIdSelector:
@@ -33,5 +33,5 @@ metadata:
   namespace: upbound-system
 spec:
   forProvider:
-    region: us-west-1
+    region: us-east-1
     requireEncryption: true

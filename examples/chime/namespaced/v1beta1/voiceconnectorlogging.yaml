@@ -14,7 +14,7 @@ metadata:
 spec:
   forProvider:
     enableSipLogs: true
-    region: us-west-1
+    region: us-east-1
     voiceConnectorIdSelector:
       matchLabels:
         testing.upbound.io/example-name: default
@@ -30,5 +30,5 @@ metadata:
   namespace: upbound-system
 spec:
   forProvider:
-    region: us-west-1
+    region: us-east-1
     requireEncryption: true

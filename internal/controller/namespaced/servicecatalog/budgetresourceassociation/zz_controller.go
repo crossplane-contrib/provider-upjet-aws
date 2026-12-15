@@ -75,6 +75,9 @@ func Setup(mgr ctrl.Manager, o tjcontroller.Options) error {
 		managed.WithInitializers(initializers),
 		managed.WithPollInterval(o.PollInterval),
 	}
+	if clients.HasDeterministicIdentity(o.Provider.Resources["aws_servicecatalog_budget_resource_association"]) {
+		opts = append(opts, managed.WithDeterministicExternalName(true))
+	}
 
 	if o.PollJitter != 0 {
 		opts = append(opts, managed.WithPollJitterHook(o.PollJitter))

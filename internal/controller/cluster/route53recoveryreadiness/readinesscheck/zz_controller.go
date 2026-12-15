@@ -79,6 +79,7 @@ func Setup(mgr ctrl.Manager, o tjcontroller.Options) error {
 		managed.WithInitializers(initializers),
 		managed.WithPollInterval(o.PollInterval),
 	}
+	opts = append(opts, managed.WithDeterministicExternalName(true))
 
 	if o.PollJitter != 0 {
 		opts = append(opts, managed.WithPollJitterHook(o.PollJitter))

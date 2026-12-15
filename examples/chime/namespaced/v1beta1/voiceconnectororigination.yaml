@@ -14,7 +14,7 @@ metadata:
 spec:
   forProvider:
     disabled: false
-    region: us-west-1
+    region: us-east-1
     route:
       - host: 127.0.0.1
         port: 8081
@@ -41,5 +41,5 @@ metadata:
   namespace: upbound-system
 spec:
   forProvider:
-    region: us-west-1
+    region: us-east-1
     requireEncryption: true
