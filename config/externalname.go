@@ -3727,9 +3727,20 @@ func appConfigEnvironment() config.ExternalName {
 	return e
 }
 
+// route keeps the ID Terraform gave the route as its external name. Terraform
+// sets the ID to r-<route table ID><hash of the destination> on create, and
+// reads a route by its route table and destination, never by its ID. A
+// reconstructed state uses the ID GetIDFn returns, so returning the import
+// format here would replace the external name with
+// <route table ID>_<destination> whenever the provider loses its cached state,
+// for example when it restarts. The import format is only used before the
+// route has an external name.
 func route() config.ExternalName {
 	e := config.IdentifierFromProvider
-	e.GetIDFn = func(_ context.Context, _ string, parameters map[string]interface{}, _ map[string]interface{}) (string, error) {
+	e.GetIDFn = func(_ context.Context, externalName string, parameters map[string]interface{}, _ map[string]interface{}) (string, error) {
+		if externalName != "" {
+			return externalName, nil
+		}
 		rtb, ok := parameters["route_table_id"]
 		if !ok {
 			return "", errors.New("route_table_id cannot be empty")
