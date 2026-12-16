@@ -17,9 +17,6 @@ type DomainEntryInitParameters struct {
 
 	// Whether the entry should be an alias. Default: false.
 	IsAlias *bool `json:"isAlias,omitempty" tf:"is_alias,omitempty"`
-
-	// Target of the domain entry.
-	Target *string `json:"target,omitempty" tf:"target,omitempty"`
 }
 
 type DomainEntryObservation struct {
@@ -70,8 +67,8 @@ type DomainEntryParameters struct {
 	Region *string `json:"region" tf:"region,omitempty"`
 
 	// Target of the domain entry.
-	// +kubebuilder:validation:Optional
-	Target *string `json:"target,omitempty" tf:"target,omitempty"`
+	// +kubebuilder:validation:Required
+	Target *string `json:"target" tf:"target,omitempty"`
 
 	// Type of record. Valid values: A, AAAA, CNAME, MX, NS, SOA, SRV, TXT.
 	// +kubebuilder:validation:Required
@@ -114,9 +111,8 @@ type DomainEntryStatus struct {
 type DomainEntry struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
-	// +kubebuilder:validation:XValidation:rule="!('*' in self.managementPolicies || 'Create' in self.managementPolicies || 'Update' in self.managementPolicies) || has(self.forProvider.target) || (has(self.initProvider) && has(self.initProvider.target))",message="spec.forProvider.target is a required parameter"
-	Spec   DomainEntrySpec   `json:"spec"`
-	Status DomainEntryStatus `json:"status,omitempty"`
+	Spec              DomainEntrySpec   `json:"spec"`
+	Status            DomainEntryStatus `json:"status,omitempty"`
 }
 
 // +kubebuilder:object:root=true

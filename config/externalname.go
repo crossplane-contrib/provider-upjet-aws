@@ -2081,8 +2081,8 @@ var TerraformPluginSDKExternalNameConfigs = map[string]config.ExternalName{
 	// TODO: For now API is not normalized. While testing resource we can check the actual ID and normalize the API.
 	"aws_lightsail_domain": config.IdentifierFromProvider,
 	// aws_lightsail_domain_entry can be imported by using the id attribute
-	// ID: name_domain_name_type_target
-	"aws_lightsail_domain_entry": config.TemplatedStringAsIdentifier("name", "{{ .external_name }}_{{ .parameters.domain_name }}_{{ .parameters.type }}_{{ .parameeters.target }}"),
+	// ID: name,domain_name,type,target
+	"aws_lightsail_domain_entry": config.TemplatedStringAsIdentifier("name", "{{ .external_name }},{{ .parameters.domain_name }},{{ .parameters.type }},{{ .parameters.target }}"),
 	// Lightsail Instances can be imported using their name
 	"aws_lightsail_instance": config.NameAsIdentifier,
 	// No import
