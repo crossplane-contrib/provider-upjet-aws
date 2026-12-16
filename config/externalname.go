@@ -177,6 +177,10 @@ var TerraformPluginFrameworkExternalNameConfigs = map[string]config.ExternalName
 	// required spec field, so only the provider-assigned asset_id (a UUID) is
 	// used as the external name.
 	"aws_devopsagent_asset": config.FrameworkResourceWithComputedIdentifier("asset_id", "00000000-0000-0000-0000-000000000000"),
+	// imported via agent_space_id,association_id. agent_space_id is already a
+	// required spec field, so only the provider-assigned association_id is
+	// used as the external name.
+	"aws_devopsagent_association": config.FrameworkResourceWithComputedIdentifier("association_id", "00000000-0000-0000-0000-000000000000"),
 
 	// dsql
 	//
