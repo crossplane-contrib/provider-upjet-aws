@@ -352,7 +352,7 @@ spec:
     encryptionInfo:
       encryptionInTransit:
         clientBroker: PLAINTEXT
-    kafkaVersion: 2.7.0
+    kafkaVersion: 3.9.x
     loggingInfo:
       brokerLogs:
         cloudwatchLogs:
@@ -383,8 +383,8 @@ metadata:
 spec:
   forProvider:
     kafkaVersions:
-      - 2.7.0
-    name: example
+      - 3.9.x
+    name: ${Rand.RFC1123Subdomain}
     region: us-east-2
     serverProperties: |
       auto.create.topics.enable = true
