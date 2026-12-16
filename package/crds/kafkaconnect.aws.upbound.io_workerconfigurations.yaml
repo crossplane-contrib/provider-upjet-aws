@@ -36,8 +36,9 @@ spec:
       openAPIV3Schema:
         description: WorkerConfiguration is the Schema for the WorkerConfigurations
           API. Provides an Amazon MSK Connect worker configuration resource. This
-          resource is create-only, and requires a unique "name" parameter. AWS does
-          not currently provide update or delete APIs.
+          resource requires a unique "name" parameter. Only "tags" can be updated
+          in place. Changes to any other parameter will be rejected. Instead you must
+          create a new resource.
         properties:
           apiVersion:
             description: |-

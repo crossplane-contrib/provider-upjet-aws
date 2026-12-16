@@ -49,12 +49,12 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 		// complete is always a success. Keeping our timeout greater than AWS's timeout prevents crossplane from
 		// declaring the resource ready while it's still being created by aws.
 		r.OperationTimeouts.Create = 30 * time.Minute
-		r.MetaResource.Description += ` Changes to any parameter besides "scaling" will be rejected. Instead you must create a new resource.`
+		r.MetaResource.Description += ` Only "capacity", "connectorConfiguration", "plugin", "workerConfiguration" and "tags" can be updated in place. Changes to any other parameter will be rejected. Instead you must create a new resource.`
 	})
 	p.AddResourceConfigurator("aws_mskconnect_custom_plugin", func(r *config.Resource) {
-		r.MetaResource.Description += ` This resource can be Created, Observed and Deleted, but not Updated. AWS does not currently provide update APIs.`
+		r.MetaResource.Description += ` Only "tags" can be updated in place. Changes to any other parameter will be rejected. Instead you must create a new resource.`
 	})
 	p.AddResourceConfigurator("aws_mskconnect_worker_configuration", func(r *config.Resource) {
-		r.MetaResource.Description += ` This resource is create-only, and requires a unique "name" parameter. AWS does not currently provide update or delete APIs.`
+		r.MetaResource.Description += ` This resource requires a unique "name" parameter. Only "tags" can be updated in place. Changes to any other parameter will be rejected. Instead you must create a new resource.`
 	})
 }
