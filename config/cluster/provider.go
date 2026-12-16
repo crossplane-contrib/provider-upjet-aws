@@ -21,6 +21,7 @@ import (
 	"github.com/upbound/provider-aws/v2/config/cluster/bedrockagent"
 	"github.com/upbound/provider-aws/v2/config/cluster/bedrockagentcore"
 	"github.com/upbound/provider-aws/v2/config/cluster/budgets"
+	"github.com/upbound/provider-aws/v2/config/cluster/chime"
 	"github.com/upbound/provider-aws/v2/config/cluster/cloudformation"
 	"github.com/upbound/provider-aws/v2/config/cluster/cloudfront"
 	"github.com/upbound/provider-aws/v2/config/cluster/cloudsearch"
@@ -200,6 +201,7 @@ func init() {
 	ProviderConfiguration.AddConfig(organization.Configure)
 	ProviderConfiguration.AddConfig(cloudwatchevents.Configure)
 	ProviderConfiguration.AddConfig(budgets.Configure)
+	ProviderConfiguration.AddConfig(chime.Configure)
 	ProviderConfiguration.AddConfig(servicediscovery.Configure)
 	ProviderConfiguration.AddConfig(sfn.Configure)
 	ProviderConfiguration.AddConfig(shield.Configure)

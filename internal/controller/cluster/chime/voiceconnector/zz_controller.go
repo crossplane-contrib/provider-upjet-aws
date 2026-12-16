@@ -53,7 +53,6 @@ func Setup(mgr ctrl.Manager, o tjcontroller.Options) error {
 	for _, i := range o.Provider.Resources["aws_chime_voice_connector"].InitializerFns {
 		initializers = append(initializers, i(mgr.GetClient()))
 	}
-	initializers = append(initializers, managed.NewNameAsExternalName(mgr.GetClient()))
 	rl := reconciliationpolicy.NewExponentialFailureRateLimiter(time.Second, 60*time.Second)
 	eventHandler := handler.NewEventHandler(handler.WithDefaultRateLimiter(rl), handler.WithLogger(o.Logger.WithValues("gvk", v1beta1.VoiceConnector_GroupVersionKind)))
 	ac := tjcontroller.NewAPICallbacks(mgr, xpresource.ManagedKind(v1beta1.VoiceConnector_GroupVersionKind), tjcontroller.WithEventHandler(eventHandler), tjcontroller.WithStatusUpdates(false))
@@ -78,6 +77,9 @@ func Setup(mgr ctrl.Manager, o tjcontroller.Options) error {
 		managed.WithTimeout(3 * time.Minute),
 		managed.WithInitializers(initializers),
 		managed.WithPollInterval(o.PollInterval),
+	}
+	if clients.HasDeterministicIdentity(o.Provider.Resources["aws_chime_voice_connector"]) {
+		opts = append(opts, managed.WithDeterministicExternalName(true))
 	}
 
 	if o.PollJitter != 0 {
