@@ -319,6 +319,7 @@
 "aws_devicefarm_upload",
 "aws_devopsagent_agent_space",
 "aws_devopsagent_asset",
+"aws_devopsagent_association",
 "aws_directory_service_conditional_forwarder",
 "aws_directory_service_directory",
 "aws_directory_service_shared_directory",
