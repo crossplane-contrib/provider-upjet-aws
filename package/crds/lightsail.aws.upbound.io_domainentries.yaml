@@ -168,6 +168,7 @@ spec:
                     type: string
                 required:
                 - region
+                - target
                 - type
                 type: object
               initProvider:
@@ -186,9 +187,6 @@ spec:
                   isAlias:
                     description: 'Whether the entry should be an alias. Default: false.'
                     type: boolean
-                  target:
-                    description: Target of the domain entry.
-                    type: string
                 type: object
               managementPolicies:
                 default:
@@ -276,11 +274,6 @@ spec:
             required:
             - forProvider
             type: object
-            x-kubernetes-validations:
-            - message: spec.forProvider.target is a required parameter
-              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
-                || ''Update'' in self.managementPolicies) || has(self.forProvider.target)
-                || (has(self.initProvider) && has(self.initProvider.target))'
           status:
             description: DomainEntryStatus defines the observed state of DomainEntry.
             properties:
