@@ -22,5 +22,14 @@ ${KUBECTL} patch "${connector}" --type=merge -p "{\"spec\":{\"forProvider\":{\"k
 ${KUBECTL} annotate "${connector}" crossplane.io/paused-
 
 ${KUBECTL} wait "${connector}" --for=condition=Test --timeout=50m
-${KUBECTL} patch "${connector}" --type=merge -p '{"spec":{"forProvider":{"plugin":[{"customPlugin":{"arnRef":{"name":"example-updated"},"revision":1}}],"workerConfiguration":{"arn":null,"arnRef":{"name":"connector-updated"},"arnSelector":null,"revision":1}}}}'
+
+# Set the new ARNs together with the references instead of clearing the
+# resolved values: the reference resolver server-side applies only what it
+# resolved in the current pass, so it would drop the references it resolved
+# earlier, and the required plugin field with them.
+plugin_arn="$(${KUBECTL} get customplugin.kafkaconnect.aws.upbound.io/example-updated -o jsonpath='{.status.atProvider.arn}')"
+worker_arn="$(${KUBECTL} get workerconfiguration.kafkaconnect.aws.upbound.io/connector-updated -o jsonpath='{.status.atProvider.arn}')"
+test -n "${plugin_arn}"
+test -n "${worker_arn}"
+${KUBECTL} patch "${connector}" --type=merge -p "{\"spec\":{\"forProvider\":{\"plugin\":[{\"customPlugin\":{\"arn\":\"${plugin_arn}\",\"arnRef\":{\"name\":\"example-updated\"},\"revision\":1}}],\"workerConfiguration\":{\"arn\":\"${worker_arn}\",\"arnRef\":{\"name\":\"connector-updated\"},\"arnSelector\":null,\"revision\":1}}}}"
 ${KUBECTL} --subresource=status patch "${connector}" --type=merge -p '{"status":{"conditions":[]}}'
