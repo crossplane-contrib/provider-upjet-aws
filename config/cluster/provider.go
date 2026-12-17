@@ -110,6 +110,7 @@ import (
 	"github.com/upbound/provider-aws/v2/config/cluster/shield"
 	"github.com/upbound/provider-aws/v2/config/cluster/sns"
 	"github.com/upbound/provider-aws/v2/config/cluster/sqs"
+	"github.com/upbound/provider-aws/v2/config/cluster/ssm"
 	"github.com/upbound/provider-aws/v2/config/cluster/ssoadmin"
 	"github.com/upbound/provider-aws/v2/config/cluster/timestreaminfluxdb"
 	"github.com/upbound/provider-aws/v2/config/cluster/transfer"
@@ -208,6 +209,7 @@ func init() {
 	ProviderConfiguration.AddConfig(sns.Configure)
 	ProviderConfiguration.AddConfig(sesv2.Configure)
 	ProviderConfiguration.AddConfig(sqs.Configure)
+	ProviderConfiguration.AddConfig(ssm.Configure)
 	ProviderConfiguration.AddConfig(transfer.Configure)
 	ProviderConfiguration.AddConfig(directconnect.Configure)
 	ProviderConfiguration.AddConfig(ds.Configure)

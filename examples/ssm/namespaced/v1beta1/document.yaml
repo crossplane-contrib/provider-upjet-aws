@@ -7,29 +7,24 @@ kind: Document
 metadata:
   annotations:
     meta.upbound.io/example-id: ssm/v1beta1/document
+    uptest.upbound.io/post-assert-hook: testhooks/update-document.sh
   labels:
-    testing.upbound.io/example-name: foo
-  name: foo
+    testing.upbound.io/example-name: example-document-namespaced
+  name: example-document-namespaced
   namespace: upbound-system
 spec:
   forProvider:
     content: |
       {
-        "schemaVersion": "1.2",
-        "description": "Check ip configuration of a Linux instance.",
-        "parameters": {
-
-        },
-        "runtimeConfig": {
-          "aws:runShellScript": {
-            "properties": [
-              {
-                "id": "0.aws:runShellScript",
-                "runCommand": ["ifconfig"]
-              }
-            ]
+        "schemaVersion": "2.2",
+        "description": "Check IP configuration on a Linux instance.",
+        "mainSteps": [
+          {
+            "action": "aws:runShellScript",
+            "name": "checkIP",
+            "inputs": {"runCommand": ["ifconfig"]}
           }
-        }
+        ]
       }
     documentType: Command
     region: us-west-1
