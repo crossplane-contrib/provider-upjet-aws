@@ -7,6 +7,8 @@ package config
 import (
 	_ "embed"
 
+	"github.com/crossplane/upjet/v2/pkg/config"
+	"github.com/crossplane/upjet/v2/pkg/registry"
 	conversiontfjson "github.com/crossplane/upjet/v2/pkg/types/conversion/tfjson"
 	tfjson "github.com/hashicorp/terraform-json"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -16,9 +18,6 @@ import (
 var (
 	//go:embed schema.json
 	providerSchema string
-
-	//go:embed provider-metadata.yaml
-	providerMetadata []byte
 )
 
 var skipList = []string{
@@ -97,4 +96,29 @@ func TerraformPluginFrameworkResourceList() []string {
 		i++
 	}
 	return l
+}
+
+// metadataFor returns the scraped Terraform registry metadata for code
+// generation and nil at runtime. Its docs and examples feed CRD docs,
+// examples and injected references, all generated; parsing its 8 MB at
+// every provider start buys nothing.
+func metadataFor(generation bool) []byte {
+	if !generation {
+		return nil
+	}
+	if len(providerMetadata) == 0 {
+		panic("provider metadata not embedded: build the generator with -tags codegen")
+	}
+	return providerMetadata
+}
+
+// metadataStub gives a resource without metadata an empty one, so that
+// configurators editing docs, e.g. r.MetaResource.ArgumentDocs["x"] = ...,
+// still run at runtime.
+func metadataStub() config.ResourceOption {
+	return func(r *config.Resource) {
+		if r.MetaResource == nil {
+			r.MetaResource = &registry.Resource{Name: r.Name, ArgumentDocs: map[string]string{}}
+		}
+	}
 }
