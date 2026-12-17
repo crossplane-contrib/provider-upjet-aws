@@ -11,3 +11,6 @@ func (tr *AgentSpace) Hub() {}
 
 // Hub marks this type as a conversion hub.
 func (tr *Asset) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *Association) Hub() {}

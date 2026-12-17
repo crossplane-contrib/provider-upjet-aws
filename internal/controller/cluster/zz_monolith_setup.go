@@ -309,6 +309,7 @@ import (
 	upload "github.com/upbound/provider-aws/v2/internal/controller/cluster/devicefarm/upload"
 	agentspace "github.com/upbound/provider-aws/v2/internal/controller/cluster/devopsagent/agentspace"
 	asset "github.com/upbound/provider-aws/v2/internal/controller/cluster/devopsagent/asset"
+	association "github.com/upbound/provider-aws/v2/internal/controller/cluster/devopsagent/association"
 	bgppeer "github.com/upbound/provider-aws/v2/internal/controller/cluster/directconnect/bgppeer"
 	connectiondirectconnect "github.com/upbound/provider-aws/v2/internal/controller/cluster/directconnect/connection"
 	connectionassociation "github.com/upbound/provider-aws/v2/internal/controller/cluster/directconnect/connectionassociation"
@@ -687,7 +688,7 @@ import (
 	botalias "github.com/upbound/provider-aws/v2/internal/controller/cluster/lexmodels/botalias"
 	intent "github.com/upbound/provider-aws/v2/internal/controller/cluster/lexmodels/intent"
 	slottype "github.com/upbound/provider-aws/v2/internal/controller/cluster/lexmodels/slottype"
-	association "github.com/upbound/provider-aws/v2/internal/controller/cluster/licensemanager/association"
+	associationlicensemanager "github.com/upbound/provider-aws/v2/internal/controller/cluster/licensemanager/association"
 	licenseconfiguration "github.com/upbound/provider-aws/v2/internal/controller/cluster/licensemanager/licenseconfiguration"
 	bucket "github.com/upbound/provider-aws/v2/internal/controller/cluster/lightsail/bucket"
 	certificatelightsail "github.com/upbound/provider-aws/v2/internal/controller/cluster/lightsail/certificate"
@@ -1409,6 +1410,7 @@ func Setup_monolith(mgr ctrl.Manager, o controller.Options) error {
 		upload.Setup,
 		agentspace.Setup,
 		asset.Setup,
+		association.Setup,
 		bgppeer.Setup,
 		connectiondirectconnect.Setup,
 		connectionassociation.Setup,
@@ -1787,7 +1789,7 @@ func Setup_monolith(mgr ctrl.Manager, o controller.Options) error {
 		botalias.Setup,
 		intent.Setup,
 		slottype.Setup,
-		association.Setup,
+		associationlicensemanager.Setup,
 		licenseconfiguration.Setup,
 		bucket.Setup,
 		certificatelightsail.Setup,
@@ -2515,6 +2517,7 @@ func SetupGated_monolith(mgr ctrl.Manager, o controller.Options) error {
 		upload.SetupGated,
 		agentspace.SetupGated,
 		asset.SetupGated,
+		association.SetupGated,
 		bgppeer.SetupGated,
 		connectiondirectconnect.SetupGated,
 		connectionassociation.SetupGated,
@@ -2893,7 +2896,7 @@ func SetupGated_monolith(mgr ctrl.Manager, o controller.Options) error {
 		botalias.SetupGated,
 		intent.SetupGated,
 		slottype.SetupGated,
-		association.SetupGated,
+		associationlicensemanager.SetupGated,
 		licenseconfiguration.SetupGated,
 		bucket.SetupGated,
 		certificatelightsail.SetupGated,
@@ -3620,6 +3623,7 @@ func SetupWebhookWithManager_monolith(mgr ctrl.Manager) error {
 		upload.SetupWebhookWithManager,
 		agentspace.SetupWebhookWithManager,
 		asset.SetupWebhookWithManager,
+		association.SetupWebhookWithManager,
 		bgppeer.SetupWebhookWithManager,
 		connectiondirectconnect.SetupWebhookWithManager,
 		connectionassociation.SetupWebhookWithManager,
@@ -3998,7 +4002,7 @@ func SetupWebhookWithManager_monolith(mgr ctrl.Manager) error {
 		botalias.SetupWebhookWithManager,
 		intent.SetupWebhookWithManager,
 		slottype.SetupWebhookWithManager,
-		association.SetupWebhookWithManager,
+		associationlicensemanager.SetupWebhookWithManager,
 		licenseconfiguration.SetupWebhookWithManager,
 		bucket.SetupWebhookWithManager,
 		certificatelightsail.SetupWebhookWithManager,

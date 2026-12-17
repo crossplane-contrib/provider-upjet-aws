@@ -12,6 +12,7 @@ import (
 	xpresource "github.com/crossplane/crossplane-runtime/v2/pkg/resource"
 	resource "github.com/crossplane/upjet/v2/pkg/resource"
 	errors "github.com/pkg/errors"
+	common "github.com/upbound/provider-aws/v2/config/cluster/common"
 	apisresolver "github.com/upbound/provider-aws/v2/internal/apis"
 	client "sigs.k8s.io/controller-runtime/pkg/client"
 )
@@ -44,12 +45,84 @@ func (mg *AgentSpace) ResolveReferences( // ResolveReferences of this AgentSpace
 	}
 	mg.Spec.ForProvider.KMSKeyArn = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.ForProvider.KMSKeyArnRef = rsp.ResolvedReference
+
+	if mg.Spec.ForProvider.OperatorApp != nil {
+		if mg.Spec.ForProvider.OperatorApp.IAM != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("iam.aws.upbound.io", "v1beta1", "Role", "RoleList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.OperatorApp.IAM.OperatorAppRoleArn),
+					Extract:      common.ARNExtractor(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.OperatorApp.IAM.OperatorAppRoleArnRef,
+					Selector:     mg.Spec.ForProvider.OperatorApp.IAM.OperatorAppRoleArnSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.OperatorApp.IAM.OperatorAppRoleArn")
+			}
+			mg.Spec.ForProvider.OperatorApp.IAM.OperatorAppRoleArn = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.OperatorApp.IAM.OperatorAppRoleArnRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.ForProvider.OperatorApp != nil {
+		if mg.Spec.ForProvider.OperatorApp.Idc != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("iam.aws.upbound.io", "v1beta1", "Role", "RoleList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.OperatorApp.Idc.OperatorAppRoleArn),
+					Extract:      common.ARNExtractor(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.OperatorApp.Idc.OperatorAppRoleArnRef,
+					Selector:     mg.Spec.ForProvider.OperatorApp.Idc.OperatorAppRoleArnSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.OperatorApp.Idc.OperatorAppRoleArn")
+			}
+			mg.Spec.ForProvider.OperatorApp.Idc.OperatorAppRoleArn = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.OperatorApp.Idc.OperatorAppRoleArnRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.ForProvider.OperatorApp != nil {
+		if mg.Spec.ForProvider.OperatorApp.Idp != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("iam.aws.upbound.io", "v1beta1", "Role", "RoleList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.OperatorApp.Idp.OperatorAppRoleArn),
+					Extract:      common.ARNExtractor(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.OperatorApp.Idp.OperatorAppRoleArnRef,
+					Selector:     mg.Spec.ForProvider.OperatorApp.Idp.OperatorAppRoleArnSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.OperatorApp.Idp.OperatorAppRoleArn")
+			}
+			mg.Spec.ForProvider.OperatorApp.Idp.OperatorAppRoleArn = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.OperatorApp.Idp.OperatorAppRoleArnRef = rsp.ResolvedReference
+
+		}
+	}
 	{
 		m, l, err = apisresolver.GetManagedResource("kms.aws.upbound.io", "v1beta1", "Key", "KeyList")
 		if err != nil {
 			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}
-
 		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
 			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.KMSKeyArn),
 			Extract:      reference.ExternalName(),
@@ -64,6 +137,79 @@ func (mg *AgentSpace) ResolveReferences( // ResolveReferences of this AgentSpace
 	}
 	mg.Spec.InitProvider.KMSKeyArn = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.KMSKeyArnRef = rsp.ResolvedReference
+
+	if mg.Spec.InitProvider.OperatorApp != nil {
+		if mg.Spec.InitProvider.OperatorApp.IAM != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("iam.aws.upbound.io", "v1beta1", "Role", "RoleList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.OperatorApp.IAM.OperatorAppRoleArn),
+					Extract:      common.ARNExtractor(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.OperatorApp.IAM.OperatorAppRoleArnRef,
+					Selector:     mg.Spec.InitProvider.OperatorApp.IAM.OperatorAppRoleArnSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.OperatorApp.IAM.OperatorAppRoleArn")
+			}
+			mg.Spec.InitProvider.OperatorApp.IAM.OperatorAppRoleArn = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.OperatorApp.IAM.OperatorAppRoleArnRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.InitProvider.OperatorApp != nil {
+		if mg.Spec.InitProvider.OperatorApp.Idc != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("iam.aws.upbound.io", "v1beta1", "Role", "RoleList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.OperatorApp.Idc.OperatorAppRoleArn),
+					Extract:      common.ARNExtractor(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.OperatorApp.Idc.OperatorAppRoleArnRef,
+					Selector:     mg.Spec.InitProvider.OperatorApp.Idc.OperatorAppRoleArnSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.OperatorApp.Idc.OperatorAppRoleArn")
+			}
+			mg.Spec.InitProvider.OperatorApp.Idc.OperatorAppRoleArn = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.OperatorApp.Idc.OperatorAppRoleArnRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.InitProvider.OperatorApp != nil {
+		if mg.Spec.InitProvider.OperatorApp.Idp != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("iam.aws.upbound.io", "v1beta1", "Role", "RoleList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.OperatorApp.Idp.OperatorAppRoleArn),
+					Extract:      common.ARNExtractor(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.OperatorApp.Idp.OperatorAppRoleArnRef,
+					Selector:     mg.Spec.InitProvider.OperatorApp.Idp.OperatorAppRoleArnSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.OperatorApp.Idp.OperatorAppRoleArn")
+			}
+			mg.Spec.InitProvider.OperatorApp.Idp.OperatorAppRoleArn = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.OperatorApp.Idp.OperatorAppRoleArnRef = rsp.ResolvedReference
+
+		}
+	}
 
 	return nil
 }
@@ -116,6 +262,251 @@ func (mg *Asset) ResolveReferences(ctx context.Context, c client.Reader) error {
 	}
 	mg.Spec.InitProvider.AgentSpaceID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.AgentSpaceIDRef = rsp.ResolvedReference
+
+	return nil
+}
+
+// ResolveReferences of this Association.
+func (mg *Association) ResolveReferences(ctx context.Context, c client.Reader) error {
+	var m xpresource.Managed
+	var l xpresource.ManagedList
+	r := reference.NewAPIResolver(c, mg)
+
+	var rsp reference.ResolutionResponse
+	var err error
+	{
+		m, l, err = apisresolver.GetManagedResource("devopsagent.aws.upbound.io", "v1beta1", "AgentSpace", "AgentSpaceList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.AgentSpaceID),
+			Extract:      resource.ExtractParamPath("agent_space_id", true),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.AgentSpaceIDRef,
+			Selector:     mg.Spec.ForProvider.AgentSpaceIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.AgentSpaceID")
+	}
+	mg.Spec.ForProvider.AgentSpaceID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.AgentSpaceIDRef = rsp.ResolvedReference
+
+	if mg.Spec.ForProvider.Configuration != nil {
+		if mg.Spec.ForProvider.Configuration.Aws != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("iam.aws.upbound.io", "v1beta1", "Role", "RoleList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Configuration.Aws.AgentElevatedRoleArn),
+					Extract:      common.ARNExtractor(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.Configuration.Aws.AgentElevatedRoleArnRef,
+					Selector:     mg.Spec.ForProvider.Configuration.Aws.AgentElevatedRoleArnSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.Configuration.Aws.AgentElevatedRoleArn")
+			}
+			mg.Spec.ForProvider.Configuration.Aws.AgentElevatedRoleArn = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.Configuration.Aws.AgentElevatedRoleArnRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.ForProvider.Configuration != nil {
+		if mg.Spec.ForProvider.Configuration.Aws != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("iam.aws.upbound.io", "v1beta1", "Role", "RoleList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Configuration.Aws.AssumableRoleArn),
+					Extract:      common.ARNExtractor(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.Configuration.Aws.AssumableRoleArnRef,
+					Selector:     mg.Spec.ForProvider.Configuration.Aws.AssumableRoleArnSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.Configuration.Aws.AssumableRoleArn")
+			}
+			mg.Spec.ForProvider.Configuration.Aws.AssumableRoleArn = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.Configuration.Aws.AssumableRoleArnRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.ForProvider.Configuration != nil {
+		if mg.Spec.ForProvider.Configuration.SourceAws != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("iam.aws.upbound.io", "v1beta1", "Role", "RoleList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Configuration.SourceAws.AgentElevatedRoleArn),
+					Extract:      common.ARNExtractor(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.Configuration.SourceAws.AgentElevatedRoleArnRef,
+					Selector:     mg.Spec.ForProvider.Configuration.SourceAws.AgentElevatedRoleArnSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.Configuration.SourceAws.AgentElevatedRoleArn")
+			}
+			mg.Spec.ForProvider.Configuration.SourceAws.AgentElevatedRoleArn = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.Configuration.SourceAws.AgentElevatedRoleArnRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.ForProvider.Configuration != nil {
+		if mg.Spec.ForProvider.Configuration.SourceAws != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("iam.aws.upbound.io", "v1beta1", "Role", "RoleList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Configuration.SourceAws.AssumableRoleArn),
+					Extract:      common.ARNExtractor(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.Configuration.SourceAws.AssumableRoleArnRef,
+					Selector:     mg.Spec.ForProvider.Configuration.SourceAws.AssumableRoleArnSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.Configuration.SourceAws.AssumableRoleArn")
+			}
+			mg.Spec.ForProvider.Configuration.SourceAws.AssumableRoleArn = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.Configuration.SourceAws.AssumableRoleArnRef = rsp.ResolvedReference
+
+		}
+	}
+	{
+		m, l, err = apisresolver.GetManagedResource("devopsagent.aws.upbound.io", "v1beta1", "AgentSpace", "AgentSpaceList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.AgentSpaceID),
+			Extract:      resource.ExtractParamPath("agent_space_id", true),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.AgentSpaceIDRef,
+			Selector:     mg.Spec.InitProvider.AgentSpaceIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.AgentSpaceID")
+	}
+	mg.Spec.InitProvider.AgentSpaceID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.AgentSpaceIDRef = rsp.ResolvedReference
+
+	if mg.Spec.InitProvider.Configuration != nil {
+		if mg.Spec.InitProvider.Configuration.Aws != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("iam.aws.upbound.io", "v1beta1", "Role", "RoleList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Configuration.Aws.AgentElevatedRoleArn),
+					Extract:      common.ARNExtractor(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.Configuration.Aws.AgentElevatedRoleArnRef,
+					Selector:     mg.Spec.InitProvider.Configuration.Aws.AgentElevatedRoleArnSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.Configuration.Aws.AgentElevatedRoleArn")
+			}
+			mg.Spec.InitProvider.Configuration.Aws.AgentElevatedRoleArn = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.Configuration.Aws.AgentElevatedRoleArnRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.InitProvider.Configuration != nil {
+		if mg.Spec.InitProvider.Configuration.Aws != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("iam.aws.upbound.io", "v1beta1", "Role", "RoleList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Configuration.Aws.AssumableRoleArn),
+					Extract:      common.ARNExtractor(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.Configuration.Aws.AssumableRoleArnRef,
+					Selector:     mg.Spec.InitProvider.Configuration.Aws.AssumableRoleArnSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.Configuration.Aws.AssumableRoleArn")
+			}
+			mg.Spec.InitProvider.Configuration.Aws.AssumableRoleArn = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.Configuration.Aws.AssumableRoleArnRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.InitProvider.Configuration != nil {
+		if mg.Spec.InitProvider.Configuration.SourceAws != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("iam.aws.upbound.io", "v1beta1", "Role", "RoleList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Configuration.SourceAws.AgentElevatedRoleArn),
+					Extract:      common.ARNExtractor(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.Configuration.SourceAws.AgentElevatedRoleArnRef,
+					Selector:     mg.Spec.InitProvider.Configuration.SourceAws.AgentElevatedRoleArnSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.Configuration.SourceAws.AgentElevatedRoleArn")
+			}
+			mg.Spec.InitProvider.Configuration.SourceAws.AgentElevatedRoleArn = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.Configuration.SourceAws.AgentElevatedRoleArnRef = rsp.ResolvedReference
+
+		}
+	}
+	if mg.Spec.InitProvider.Configuration != nil {
+		if mg.Spec.InitProvider.Configuration.SourceAws != nil {
+			{
+				m, l, err = apisresolver.GetManagedResource("iam.aws.upbound.io", "v1beta1", "Role", "RoleList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Configuration.SourceAws.AssumableRoleArn),
+					Extract:      common.ARNExtractor(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.Configuration.SourceAws.AssumableRoleArnRef,
+					Selector:     mg.Spec.InitProvider.Configuration.SourceAws.AssumableRoleArnSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.Configuration.SourceAws.AssumableRoleArn")
+			}
+			mg.Spec.InitProvider.Configuration.SourceAws.AssumableRoleArn = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.Configuration.SourceAws.AssumableRoleArnRef = rsp.ResolvedReference
+
+		}
+	}
 
 	return nil
 }

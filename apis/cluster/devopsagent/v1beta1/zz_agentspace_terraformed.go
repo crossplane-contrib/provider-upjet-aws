@@ -21,7 +21,7 @@ func (mg *AgentSpace) GetTerraformResourceType() string {
 
 // GetConnectionDetailsMapping for this AgentSpace
 func (tr *AgentSpace) GetConnectionDetailsMapping() map[string]string {
-	return nil
+	return map[string]string{"operator_app[*].idp[*].client_secret": "operatorApp.idp.clientSecretSecretRef"}
 }
 
 // GetObservation of this AgentSpace
@@ -120,6 +120,7 @@ func (tr *AgentSpace) LateInitialize(attrs []byte) (bool, error) {
 		return false, errors.Wrap(err, "failed to unmarshal Terraform state parameters for late-initialization")
 	}
 	opts := []resource.GenericLateInitializerOption{resource.WithZeroValueJSONOmitEmptyFilter(resource.CNameWildcard)}
+	opts = append(opts, resource.WithNameFilter("OperatorApp"))
 
 	li := resource.NewGenericLateInitializer(opts...)
 	return li.LateInitialize(&tr.Spec.ForProvider, params)

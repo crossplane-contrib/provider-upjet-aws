@@ -40,6 +40,9 @@ type AgentSpaceInitParameters struct {
 	// Name of the Agent Space.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
+	// Operator App configuration. At least one of iam, idc or idp is required, and more than one authentication flow can be enabled at the same time. The API only supports updating the idp client_secret in place, so changing any other argument of an enabled flow disables and re-enables that flow. Removing the block disables all flows.
+	OperatorApp *OperatorAppInitParameters `json:"operatorApp,omitempty" tf:"operator_app,omitempty"`
+
 	// Key-value map of resource tags.
 	// +mapType=granular
 	Tags map[string]*string `json:"tags,omitempty" tf:"tags,omitempty"`
@@ -74,6 +77,9 @@ type AgentSpaceObservation struct {
 	// Name of the Agent Space.
 	// Name of the Agent Space.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// Operator App configuration. At least one of iam, idc or idp is required, and more than one authentication flow can be enabled at the same time. The API only supports updating the idp client_secret in place, so changing any other argument of an enabled flow disables and re-enables that flow. Removing the block disables all flows.
+	OperatorApp *OperatorAppObservation `json:"operatorApp,omitempty" tf:"operator_app,omitempty"`
 
 	// Region where this resource will be managed. Defaults to the Region set in the provider configuration.
 	// Region is the region you'd like your resource to be created in.
@@ -122,6 +128,10 @@ type AgentSpaceParameters struct {
 	// +kubebuilder:validation:Optional
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
+	// Operator App configuration. At least one of iam, idc or idp is required, and more than one authentication flow can be enabled at the same time. The API only supports updating the idp client_secret in place, so changing any other argument of an enabled flow disables and re-enables that flow. Removing the block disables all flows.
+	// +kubebuilder:validation:Optional
+	OperatorApp *OperatorAppParameters `json:"operatorApp,omitempty" tf:"operator_app,omitempty"`
+
 	// Region where this resource will be managed. Defaults to the Region set in the provider configuration.
 	// Region is the region you'd like your resource to be created in.
 	// +kubebuilder:validation:Required
@@ -131,6 +141,240 @@ type AgentSpaceParameters struct {
 	// +kubebuilder:validation:Optional
 	// +mapType=granular
 	Tags map[string]*string `json:"tags,omitempty" tf:"tags,omitempty"`
+}
+
+type IAMInitParameters struct {
+
+	// ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+	// ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/namespaced/iam/v1beta1.Role
+	// +crossplane:generate:reference:extractor=github.com/upbound/provider-aws/v2/config/namespaced/common.ARNExtractor()
+	OperatorAppRoleArn *string `json:"operatorAppRoleArn,omitempty" tf:"operator_app_role_arn,omitempty"`
+
+	// Reference to a Role in iam to populate operatorAppRoleArn.
+	// +kubebuilder:validation:Optional
+	OperatorAppRoleArnRef *v2.NamespacedReference `json:"operatorAppRoleArnRef,omitempty" tf:"-"`
+
+	// Selector for a Role in iam to populate operatorAppRoleArn.
+	// +kubebuilder:validation:Optional
+	OperatorAppRoleArnSelector *v2.NamespacedSelector `json:"operatorAppRoleArnSelector,omitempty" tf:"-"`
+}
+
+type IAMObservation struct {
+
+	// ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+	// ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+	OperatorAppRoleArn *string `json:"operatorAppRoleArn,omitempty" tf:"operator_app_role_arn,omitempty"`
+}
+
+type IAMParameters struct {
+
+	// ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+	// ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/namespaced/iam/v1beta1.Role
+	// +crossplane:generate:reference:extractor=github.com/upbound/provider-aws/v2/config/namespaced/common.ARNExtractor()
+	// +kubebuilder:validation:Optional
+	OperatorAppRoleArn *string `json:"operatorAppRoleArn,omitempty" tf:"operator_app_role_arn,omitempty"`
+
+	// Reference to a Role in iam to populate operatorAppRoleArn.
+	// +kubebuilder:validation:Optional
+	OperatorAppRoleArnRef *v2.NamespacedReference `json:"operatorAppRoleArnRef,omitempty" tf:"-"`
+
+	// Selector for a Role in iam to populate operatorAppRoleArn.
+	// +kubebuilder:validation:Optional
+	OperatorAppRoleArnSelector *v2.NamespacedSelector `json:"operatorAppRoleArnSelector,omitempty" tf:"-"`
+}
+
+type IdcInitParameters struct {
+
+	// ARN of the IAM Identity Center instance used to create the application.
+	// ARN of the IAM Identity Center instance used to create the application.
+	IdcInstanceArn *string `json:"idcInstanceArn,omitempty" tf:"idc_instance_arn,omitempty"`
+
+	// ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+	// ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/namespaced/iam/v1beta1.Role
+	// +crossplane:generate:reference:extractor=github.com/upbound/provider-aws/v2/config/namespaced/common.ARNExtractor()
+	OperatorAppRoleArn *string `json:"operatorAppRoleArn,omitempty" tf:"operator_app_role_arn,omitempty"`
+
+	// Reference to a Role in iam to populate operatorAppRoleArn.
+	// +kubebuilder:validation:Optional
+	OperatorAppRoleArnRef *v2.NamespacedReference `json:"operatorAppRoleArnRef,omitempty" tf:"-"`
+
+	// Selector for a Role in iam to populate operatorAppRoleArn.
+	// +kubebuilder:validation:Optional
+	OperatorAppRoleArnSelector *v2.NamespacedSelector `json:"operatorAppRoleArnSelector,omitempty" tf:"-"`
+}
+
+type IdcObservation struct {
+
+	// ARN of the IAM Identity Center application created for the Operator App.
+	// ARN of the IAM Identity Center application created for the Operator App.
+	IdcApplicationArn *string `json:"idcApplicationArn,omitempty" tf:"idc_application_arn,omitempty"`
+
+	// ARN of the IAM Identity Center instance used to create the application.
+	// ARN of the IAM Identity Center instance used to create the application.
+	IdcInstanceArn *string `json:"idcInstanceArn,omitempty" tf:"idc_instance_arn,omitempty"`
+
+	// ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+	// ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+	OperatorAppRoleArn *string `json:"operatorAppRoleArn,omitempty" tf:"operator_app_role_arn,omitempty"`
+}
+
+type IdcParameters struct {
+
+	// ARN of the IAM Identity Center instance used to create the application.
+	// ARN of the IAM Identity Center instance used to create the application.
+	// +kubebuilder:validation:Optional
+	IdcInstanceArn *string `json:"idcInstanceArn" tf:"idc_instance_arn,omitempty"`
+
+	// ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+	// ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/namespaced/iam/v1beta1.Role
+	// +crossplane:generate:reference:extractor=github.com/upbound/provider-aws/v2/config/namespaced/common.ARNExtractor()
+	// +kubebuilder:validation:Optional
+	OperatorAppRoleArn *string `json:"operatorAppRoleArn,omitempty" tf:"operator_app_role_arn,omitempty"`
+
+	// Reference to a Role in iam to populate operatorAppRoleArn.
+	// +kubebuilder:validation:Optional
+	OperatorAppRoleArnRef *v2.NamespacedReference `json:"operatorAppRoleArnRef,omitempty" tf:"-"`
+
+	// Selector for a Role in iam to populate operatorAppRoleArn.
+	// +kubebuilder:validation:Optional
+	OperatorAppRoleArnSelector *v2.NamespacedSelector `json:"operatorAppRoleArnSelector,omitempty" tf:"-"`
+}
+
+type IdpInitParameters struct {
+
+	// OIDC client ID of the external identity provider application.
+	// OIDC client ID of the external identity provider application.
+	ClientID *string `json:"clientId,omitempty" tf:"client_id,omitempty"`
+
+	// OIDC client secret of the external identity provider application. The API does not return the secret.
+	// OIDC client secret of the external identity provider application.
+	ClientSecretSecretRef v2.LocalSecretKeySelector `json:"clientSecretSecretRef" tf:"-"`
+
+	// OIDC issuer URL of the external identity provider.
+	// OIDC issuer URL of the external identity provider.
+	IssuerURL *string `json:"issuerUrl,omitempty" tf:"issuer_url,omitempty"`
+
+	// ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+	// ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/namespaced/iam/v1beta1.Role
+	// +crossplane:generate:reference:extractor=github.com/upbound/provider-aws/v2/config/namespaced/common.ARNExtractor()
+	OperatorAppRoleArn *string `json:"operatorAppRoleArn,omitempty" tf:"operator_app_role_arn,omitempty"`
+
+	// Reference to a Role in iam to populate operatorAppRoleArn.
+	// +kubebuilder:validation:Optional
+	OperatorAppRoleArnRef *v2.NamespacedReference `json:"operatorAppRoleArnRef,omitempty" tf:"-"`
+
+	// Selector for a Role in iam to populate operatorAppRoleArn.
+	// +kubebuilder:validation:Optional
+	OperatorAppRoleArnSelector *v2.NamespacedSelector `json:"operatorAppRoleArnSelector,omitempty" tf:"-"`
+
+	// Name of the external identity provider. Valid values: okta, entra.
+	// Name of the external identity provider. Valid values: `okta`, `entra`.
+	Provider *string `json:"provider,omitempty" tf:"provider,omitempty"`
+}
+
+type IdpObservation struct {
+
+	// OIDC client ID of the external identity provider application.
+	// OIDC client ID of the external identity provider application.
+	ClientID *string `json:"clientId,omitempty" tf:"client_id,omitempty"`
+
+	// OIDC issuer URL of the external identity provider.
+	// OIDC issuer URL of the external identity provider.
+	IssuerURL *string `json:"issuerUrl,omitempty" tf:"issuer_url,omitempty"`
+
+	// ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+	// ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+	OperatorAppRoleArn *string `json:"operatorAppRoleArn,omitempty" tf:"operator_app_role_arn,omitempty"`
+
+	// Name of the external identity provider. Valid values: okta, entra.
+	// Name of the external identity provider. Valid values: `okta`, `entra`.
+	Provider *string `json:"provider,omitempty" tf:"provider,omitempty"`
+}
+
+type IdpParameters struct {
+
+	// OIDC client ID of the external identity provider application.
+	// OIDC client ID of the external identity provider application.
+	// +kubebuilder:validation:Optional
+	ClientID *string `json:"clientId" tf:"client_id,omitempty"`
+
+	// OIDC client secret of the external identity provider application. The API does not return the secret.
+	// OIDC client secret of the external identity provider application.
+	// +kubebuilder:validation:Optional
+	ClientSecretSecretRef v2.LocalSecretKeySelector `json:"clientSecretSecretRef" tf:"-"`
+
+	// OIDC issuer URL of the external identity provider.
+	// OIDC issuer URL of the external identity provider.
+	// +kubebuilder:validation:Optional
+	IssuerURL *string `json:"issuerUrl" tf:"issuer_url,omitempty"`
+
+	// ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+	// ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/namespaced/iam/v1beta1.Role
+	// +crossplane:generate:reference:extractor=github.com/upbound/provider-aws/v2/config/namespaced/common.ARNExtractor()
+	// +kubebuilder:validation:Optional
+	OperatorAppRoleArn *string `json:"operatorAppRoleArn,omitempty" tf:"operator_app_role_arn,omitempty"`
+
+	// Reference to a Role in iam to populate operatorAppRoleArn.
+	// +kubebuilder:validation:Optional
+	OperatorAppRoleArnRef *v2.NamespacedReference `json:"operatorAppRoleArnRef,omitempty" tf:"-"`
+
+	// Selector for a Role in iam to populate operatorAppRoleArn.
+	// +kubebuilder:validation:Optional
+	OperatorAppRoleArnSelector *v2.NamespacedSelector `json:"operatorAppRoleArnSelector,omitempty" tf:"-"`
+
+	// Name of the external identity provider. Valid values: okta, entra.
+	// Name of the external identity provider. Valid values: `okta`, `entra`.
+	// +kubebuilder:validation:Optional
+	Provider *string `json:"provider" tf:"provider,omitempty"`
+}
+
+type OperatorAppInitParameters struct {
+
+	// IAM authentication flow.
+	IAM *IAMInitParameters `json:"iam,omitempty" tf:"iam,omitempty"`
+
+	// IAM Identity Center authentication flow.
+	Idc *IdcInitParameters `json:"idc,omitempty" tf:"idc,omitempty"`
+
+	// External identity provider authentication flow.
+	Idp *IdpInitParameters `json:"idp,omitempty" tf:"idp,omitempty"`
+}
+
+type OperatorAppObservation struct {
+
+	// IAM authentication flow.
+	IAM *IAMObservation `json:"iam,omitempty" tf:"iam,omitempty"`
+
+	// IAM Identity Center authentication flow.
+	Idc *IdcObservation `json:"idc,omitempty" tf:"idc,omitempty"`
+
+	// External identity provider authentication flow.
+	Idp *IdpObservation `json:"idp,omitempty" tf:"idp,omitempty"`
+
+	// URL of the Operator App.
+	// URL of the Operator App.
+	OperatorAppURL *string `json:"operatorAppUrl,omitempty" tf:"operator_app_url,omitempty"`
+}
+
+type OperatorAppParameters struct {
+
+	// IAM authentication flow.
+	// +kubebuilder:validation:Optional
+	IAM *IAMParameters `json:"iam,omitempty" tf:"iam,omitempty"`
+
+	// IAM Identity Center authentication flow.
+	// +kubebuilder:validation:Optional
+	Idc *IdcParameters `json:"idc,omitempty" tf:"idc,omitempty"`
+
+	// External identity provider authentication flow.
+	// +kubebuilder:validation:Optional
+	Idp *IdpParameters `json:"idp,omitempty" tf:"idp,omitempty"`
 }
 
 // AgentSpaceSpec defines the desired state of AgentSpace

@@ -159,6 +159,316 @@ spec:
                       Name of the Agent Space.
                       Name of the Agent Space.
                     type: string
+                  operatorApp:
+                    description: Operator App configuration. At least one of iam,
+                      idc or idp is required, and more than one authentication flow
+                      can be enabled at the same time. The API only supports updating
+                      the idp client_secret in place, so changing any other argument
+                      of an enabled flow disables and re-enables that flow. Removing
+                      the block disables all flows.
+                    properties:
+                      iam:
+                        description: IAM authentication flow.
+                        properties:
+                          operatorAppRoleArn:
+                            description: |-
+                              ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+                              ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+                            type: string
+                          operatorAppRoleArnRef:
+                            description: Reference to a Role in iam to populate operatorAppRoleArn.
+                            properties:
+                              name:
+                                description: Name of the referenced object.
+                                type: string
+                              namespace:
+                                description: Namespace of the referenced object
+                                type: string
+                              policy:
+                                description: Policies for referencing.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
+                                    type: string
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            required:
+                            - name
+                            type: object
+                          operatorAppRoleArnSelector:
+                            description: Selector for a Role in iam to populate operatorAppRoleArn.
+                            properties:
+                              matchControllerRef:
+                                description: |-
+                                  MatchControllerRef ensures an object with the same controller reference
+                                  as the selecting object is selected.
+                                type: boolean
+                              matchLabels:
+                                additionalProperties:
+                                  type: string
+                                description: MatchLabels ensures an object with matching
+                                  labels is selected.
+                                type: object
+                              namespace:
+                                description: Namespace for the selector
+                                type: string
+                              policy:
+                                description: Policies for selection.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
+                                    type: string
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            type: object
+                        type: object
+                      idc:
+                        description: IAM Identity Center authentication flow.
+                        properties:
+                          idcInstanceArn:
+                            description: |-
+                              ARN of the IAM Identity Center instance used to create the application.
+                              ARN of the IAM Identity Center instance used to create the application.
+                            type: string
+                          operatorAppRoleArn:
+                            description: |-
+                              ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+                              ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+                            type: string
+                          operatorAppRoleArnRef:
+                            description: Reference to a Role in iam to populate operatorAppRoleArn.
+                            properties:
+                              name:
+                                description: Name of the referenced object.
+                                type: string
+                              namespace:
+                                description: Namespace of the referenced object
+                                type: string
+                              policy:
+                                description: Policies for referencing.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
+                                    type: string
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            required:
+                            - name
+                            type: object
+                          operatorAppRoleArnSelector:
+                            description: Selector for a Role in iam to populate operatorAppRoleArn.
+                            properties:
+                              matchControllerRef:
+                                description: |-
+                                  MatchControllerRef ensures an object with the same controller reference
+                                  as the selecting object is selected.
+                                type: boolean
+                              matchLabels:
+                                additionalProperties:
+                                  type: string
+                                description: MatchLabels ensures an object with matching
+                                  labels is selected.
+                                type: object
+                              namespace:
+                                description: Namespace for the selector
+                                type: string
+                              policy:
+                                description: Policies for selection.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
+                                    type: string
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            type: object
+                        type: object
+                      idp:
+                        description: External identity provider authentication flow.
+                        properties:
+                          clientId:
+                            description: |-
+                              OIDC client ID of the external identity provider application.
+                              OIDC client ID of the external identity provider application.
+                            type: string
+                          clientSecretSecretRef:
+                            description: |-
+                              OIDC client secret of the external identity provider application. The API does not return the secret.
+                              OIDC client secret of the external identity provider application.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                          issuerUrl:
+                            description: |-
+                              OIDC issuer URL of the external identity provider.
+                              OIDC issuer URL of the external identity provider.
+                            type: string
+                          operatorAppRoleArn:
+                            description: |-
+                              ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+                              ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+                            type: string
+                          operatorAppRoleArnRef:
+                            description: Reference to a Role in iam to populate operatorAppRoleArn.
+                            properties:
+                              name:
+                                description: Name of the referenced object.
+                                type: string
+                              namespace:
+                                description: Namespace of the referenced object
+                                type: string
+                              policy:
+                                description: Policies for referencing.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
+                                    type: string
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            required:
+                            - name
+                            type: object
+                          operatorAppRoleArnSelector:
+                            description: Selector for a Role in iam to populate operatorAppRoleArn.
+                            properties:
+                              matchControllerRef:
+                                description: |-
+                                  MatchControllerRef ensures an object with the same controller reference
+                                  as the selecting object is selected.
+                                type: boolean
+                              matchLabels:
+                                additionalProperties:
+                                  type: string
+                                description: MatchLabels ensures an object with matching
+                                  labels is selected.
+                                type: object
+                              namespace:
+                                description: Namespace for the selector
+                                type: string
+                              policy:
+                                description: Policies for selection.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
+                                    type: string
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            type: object
+                          provider:
+                            description: |-
+                              Name of the external identity provider. Valid values: okta, entra.
+                              Name of the external identity provider. Valid values: `okta`, `entra`.
+                            type: string
+                        type: object
+                    type: object
                   region:
                     description: |-
                       Region where this resource will be managed. Defaults to the Region set in the provider configuration.
@@ -286,6 +596,318 @@ spec:
                       Name of the Agent Space.
                       Name of the Agent Space.
                     type: string
+                  operatorApp:
+                    description: Operator App configuration. At least one of iam,
+                      idc or idp is required, and more than one authentication flow
+                      can be enabled at the same time. The API only supports updating
+                      the idp client_secret in place, so changing any other argument
+                      of an enabled flow disables and re-enables that flow. Removing
+                      the block disables all flows.
+                    properties:
+                      iam:
+                        description: IAM authentication flow.
+                        properties:
+                          operatorAppRoleArn:
+                            description: |-
+                              ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+                              ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+                            type: string
+                          operatorAppRoleArnRef:
+                            description: Reference to a Role in iam to populate operatorAppRoleArn.
+                            properties:
+                              name:
+                                description: Name of the referenced object.
+                                type: string
+                              namespace:
+                                description: Namespace of the referenced object
+                                type: string
+                              policy:
+                                description: Policies for referencing.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
+                                    type: string
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            required:
+                            - name
+                            type: object
+                          operatorAppRoleArnSelector:
+                            description: Selector for a Role in iam to populate operatorAppRoleArn.
+                            properties:
+                              matchControllerRef:
+                                description: |-
+                                  MatchControllerRef ensures an object with the same controller reference
+                                  as the selecting object is selected.
+                                type: boolean
+                              matchLabels:
+                                additionalProperties:
+                                  type: string
+                                description: MatchLabels ensures an object with matching
+                                  labels is selected.
+                                type: object
+                              namespace:
+                                description: Namespace for the selector
+                                type: string
+                              policy:
+                                description: Policies for selection.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
+                                    type: string
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            type: object
+                        type: object
+                      idc:
+                        description: IAM Identity Center authentication flow.
+                        properties:
+                          idcInstanceArn:
+                            description: |-
+                              ARN of the IAM Identity Center instance used to create the application.
+                              ARN of the IAM Identity Center instance used to create the application.
+                            type: string
+                          operatorAppRoleArn:
+                            description: |-
+                              ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+                              ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+                            type: string
+                          operatorAppRoleArnRef:
+                            description: Reference to a Role in iam to populate operatorAppRoleArn.
+                            properties:
+                              name:
+                                description: Name of the referenced object.
+                                type: string
+                              namespace:
+                                description: Namespace of the referenced object
+                                type: string
+                              policy:
+                                description: Policies for referencing.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
+                                    type: string
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            required:
+                            - name
+                            type: object
+                          operatorAppRoleArnSelector:
+                            description: Selector for a Role in iam to populate operatorAppRoleArn.
+                            properties:
+                              matchControllerRef:
+                                description: |-
+                                  MatchControllerRef ensures an object with the same controller reference
+                                  as the selecting object is selected.
+                                type: boolean
+                              matchLabels:
+                                additionalProperties:
+                                  type: string
+                                description: MatchLabels ensures an object with matching
+                                  labels is selected.
+                                type: object
+                              namespace:
+                                description: Namespace for the selector
+                                type: string
+                              policy:
+                                description: Policies for selection.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
+                                    type: string
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            type: object
+                        type: object
+                      idp:
+                        description: External identity provider authentication flow.
+                        properties:
+                          clientId:
+                            description: |-
+                              OIDC client ID of the external identity provider application.
+                              OIDC client ID of the external identity provider application.
+                            type: string
+                          clientSecretSecretRef:
+                            description: |-
+                              OIDC client secret of the external identity provider application. The API does not return the secret.
+                              OIDC client secret of the external identity provider application.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                          issuerUrl:
+                            description: |-
+                              OIDC issuer URL of the external identity provider.
+                              OIDC issuer URL of the external identity provider.
+                            type: string
+                          operatorAppRoleArn:
+                            description: |-
+                              ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+                              ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+                            type: string
+                          operatorAppRoleArnRef:
+                            description: Reference to a Role in iam to populate operatorAppRoleArn.
+                            properties:
+                              name:
+                                description: Name of the referenced object.
+                                type: string
+                              namespace:
+                                description: Namespace of the referenced object
+                                type: string
+                              policy:
+                                description: Policies for referencing.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
+                                    type: string
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            required:
+                            - name
+                            type: object
+                          operatorAppRoleArnSelector:
+                            description: Selector for a Role in iam to populate operatorAppRoleArn.
+                            properties:
+                              matchControllerRef:
+                                description: |-
+                                  MatchControllerRef ensures an object with the same controller reference
+                                  as the selecting object is selected.
+                                type: boolean
+                              matchLabels:
+                                additionalProperties:
+                                  type: string
+                                description: MatchLabels ensures an object with matching
+                                  labels is selected.
+                                type: object
+                              namespace:
+                                description: Namespace for the selector
+                                type: string
+                              policy:
+                                description: Policies for selection.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
+                                    type: string
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            type: object
+                          provider:
+                            description: |-
+                              Name of the external identity provider. Valid values: okta, entra.
+                              Name of the external identity provider. Valid values: `okta`, `entra`.
+                            type: string
+                        required:
+                        - clientSecretSecretRef
+                        type: object
+                    type: object
                   tags:
                     additionalProperties:
                       type: string
@@ -394,6 +1016,72 @@ spec:
                       Name of the Agent Space.
                       Name of the Agent Space.
                     type: string
+                  operatorApp:
+                    description: Operator App configuration. At least one of iam,
+                      idc or idp is required, and more than one authentication flow
+                      can be enabled at the same time. The API only supports updating
+                      the idp client_secret in place, so changing any other argument
+                      of an enabled flow disables and re-enables that flow. Removing
+                      the block disables all flows.
+                    properties:
+                      iam:
+                        description: IAM authentication flow.
+                        properties:
+                          operatorAppRoleArn:
+                            description: |-
+                              ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+                              ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+                            type: string
+                        type: object
+                      idc:
+                        description: IAM Identity Center authentication flow.
+                        properties:
+                          idcApplicationArn:
+                            description: |-
+                              ARN of the IAM Identity Center application created for the Operator App.
+                              ARN of the IAM Identity Center application created for the Operator App.
+                            type: string
+                          idcInstanceArn:
+                            description: |-
+                              ARN of the IAM Identity Center instance used to create the application.
+                              ARN of the IAM Identity Center instance used to create the application.
+                            type: string
+                          operatorAppRoleArn:
+                            description: |-
+                              ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+                              ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+                            type: string
+                        type: object
+                      idp:
+                        description: External identity provider authentication flow.
+                        properties:
+                          clientId:
+                            description: |-
+                              OIDC client ID of the external identity provider application.
+                              OIDC client ID of the external identity provider application.
+                            type: string
+                          issuerUrl:
+                            description: |-
+                              OIDC issuer URL of the external identity provider.
+                              OIDC issuer URL of the external identity provider.
+                            type: string
+                          operatorAppRoleArn:
+                            description: |-
+                              ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+                              ARN of the IAM role that Operator App users assume to access DevOps Agent APIs.
+                            type: string
+                          provider:
+                            description: |-
+                              Name of the external identity provider. Valid values: okta, entra.
+                              Name of the external identity provider. Valid values: `okta`, `entra`.
+                            type: string
+                        type: object
+                      operatorAppUrl:
+                        description: |-
+                          URL of the Operator App.
+                          URL of the Operator App.
+                        type: string
+                    type: object
                   region:
                     description: |-
                       Region where this resource will be managed. Defaults to the Region set in the provider configuration.

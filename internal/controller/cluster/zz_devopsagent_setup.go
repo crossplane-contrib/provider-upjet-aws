@@ -11,6 +11,7 @@ import (
 
 	agentspace "github.com/upbound/provider-aws/v2/internal/controller/cluster/devopsagent/agentspace"
 	asset "github.com/upbound/provider-aws/v2/internal/controller/cluster/devopsagent/asset"
+	association "github.com/upbound/provider-aws/v2/internal/controller/cluster/devopsagent/association"
 )
 
 // Setup_devopsagent creates all controllers with the supplied logger and adds them to
@@ -19,6 +20,7 @@ func Setup_devopsagent(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
 		agentspace.Setup,
 		asset.Setup,
+		association.Setup,
 	} {
 		if err := setup(mgr, o); err != nil {
 			return err
@@ -33,6 +35,7 @@ func SetupGated_devopsagent(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
 		agentspace.SetupGated,
 		asset.SetupGated,
+		association.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
 			return err
@@ -46,6 +49,7 @@ func SetupWebhookWithManager_devopsagent(mgr ctrl.Manager) error {
 	for _, setup := range []func(ctrl.Manager) error{
 		agentspace.SetupWebhookWithManager,
 		asset.SetupWebhookWithManager,
+		association.SetupWebhookWithManager,
 	} {
 		if err := setup(mgr); err != nil {
 			return err

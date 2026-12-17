@@ -13,4 +13,37 @@ metadata:
 spec:
   forProvider:
     name: my-agent-space
+    operatorApp:
+      iam:
+        operatorAppRoleArnSelector:
+          matchLabels:
+            testing.upbound.io/example-name: example-operator-app
     region: us-west-2
+
+---
+
+apiVersion: iam.aws.upbound.io/v1beta1
+kind: Role
+metadata:
+  annotations:
+    meta.upbound.io/example-id: devopsagent/v1beta1/agentspace
+  labels:
+    testing.upbound.io/example-name: example-operator-app
+  name: example-operator-app
+spec:
+  forProvider:
+    assumeRolePolicy: |
+      {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {"Service": "aidevops.amazonaws.com"},
+            "Action": ["sts:AssumeRole", "sts:TagSession"],
+            "Condition": {
+              "StringEquals": {"aws:SourceAccount": "${data.aws_account_id}"},
+              "ArnLike": {"aws:SourceArn": "arn:aws:aidevops:us-west-2:${data.aws_account_id}:agentspace/*"}
+            }
+          }
+        ]
+      }

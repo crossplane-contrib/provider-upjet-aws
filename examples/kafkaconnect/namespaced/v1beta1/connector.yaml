@@ -6,8 +6,9 @@ apiVersion: kafkaconnect.aws.m.upbound.io/v1beta1
 kind: Connector
 metadata:
   annotations:
+    crossplane.io/paused: "true"
     meta.upbound.io/example-id: kafkaconnect/v1beta1/connector
-    upjet.upbound.io/manual-intervention: This resource requires a valid kafka broker connectionString
+    uptest.upbound.io/pre-assert-hook: testhooks/update-connector.sh
     uptest.upbound.io/timeout: "7200"
   labels:
     testing.upbound.io/example-name: connector
@@ -110,6 +111,46 @@ spec:
           matchLabels:
             testing.upbound.io/example-name: connector
     name: empty-example
+    region: us-east-2
+---
+apiVersion: kafkaconnect.aws.m.upbound.io/v1beta1
+kind: WorkerConfiguration
+metadata:
+  annotations:
+    meta.upbound.io/example-id: kafkaconnect/v1beta1/connector
+  labels:
+    testing.upbound.io/example-name: connector-updated
+  name: connector-updated
+  namespace: upbound-system
+spec:
+  forProvider:
+    name: ${Rand.RFC1123Subdomain}
+    propertiesFileContent: |
+      key.converter=org.apache.kafka.connect.storage.StringConverter
+      value.converter=org.apache.kafka.connect.storage.StringConverter
+    region: us-east-2
+---
+apiVersion: kafkaconnect.aws.m.upbound.io/v1beta1
+kind: CustomPlugin
+metadata:
+  annotations:
+    meta.upbound.io/example-id: kafkaconnect/v1beta1/connector
+  labels:
+    testing.upbound.io/example-name: connector-updated
+  name: example-updated
+  namespace: upbound-system
+spec:
+  forProvider:
+    contentType: ZIP
+    location:
+      s3:
+        bucketArnSelector:
+          matchLabels:
+            testing.upbound.io/example-name: connector
+        fileKeySelector:
+          matchLabels:
+            testing.upbound.io/example-name: connector
+    name: empty-example-updated
     region: us-east-2
 ---
 apiVersion: iam.aws.m.upbound.io/v1beta1
@@ -311,7 +352,7 @@ spec:
     encryptionInfo:
       encryptionInTransit:
         clientBroker: PLAINTEXT
-    kafkaVersion: 2.7.0
+    kafkaVersion: 3.9.x
     loggingInfo:
       brokerLogs:
         cloudwatchLogs:
@@ -342,8 +383,8 @@ metadata:
 spec:
   forProvider:
     kafkaVersions:
-      - 2.7.0
-    name: example
+      - 3.9.x
+    name: ${Rand.RFC1123Subdomain}
     region: us-east-2
     serverProperties: |
       auto.create.topics.enable = true
