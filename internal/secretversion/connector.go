@@ -95,6 +95,12 @@ func withVersionUpdates(cfg *config.Resource, field string) *config.Resource {
 		if !d.HasChange(field) {
 			return cfg.TerraformResource.UpdateWithoutTimeout(ctx, d, meta)
 		}
+		// Upjet resolves a missing Secret or key to an empty string. The
+		// SDK can report this as an in-place change and its create handler
+		// would send PutSecretValue without either value field.
+		if _, ok := d.GetOk(field); !ok {
+			return diag.Errorf("cannot publish a secret version: %s is missing or empty", field)
+		}
 		// The SDK create handler calls PutSecretValue, waits for propagation
 		// and records the new secretID|versionID for the next Observe. Never
 		// run Delete on the previous version or copy AWS-assigned stages.
