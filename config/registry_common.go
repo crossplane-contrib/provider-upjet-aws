@@ -18,9 +18,6 @@ import (
 var (
 	//go:embed schema.json
 	providerSchema string
-
-	//go:embed provider-metadata.yaml
-	providerMetadata []byte
 )
 
 var skipList = []string{
@@ -108,6 +105,9 @@ func TerraformPluginFrameworkResourceList() []string {
 func metadataFor(generation bool) []byte {
 	if !generation {
 		return nil
+	}
+	if len(providerMetadata) == 0 {
+		panic("provider metadata not embedded: build the generator with -tags codegen")
 	}
 	return providerMetadata
 }
