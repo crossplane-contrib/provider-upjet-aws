@@ -20,11 +20,14 @@ import (
 	"github.com/crossplane/upjet/v2/pkg/controller/handler"
 	"github.com/crossplane/upjet/v2/pkg/metrics"
 	"github.com/crossplane/upjet/v2/pkg/reconciler/reconciliationpolicy"
+	corev1 "k8s.io/api/core/v1"
 	ctrl "sigs.k8s.io/controller-runtime"
+	"sigs.k8s.io/controller-runtime/pkg/builder"
 
 	v1beta1 "github.com/upbound/provider-aws/v2/apis/cluster/secretsmanager/v1beta1"
 	"github.com/upbound/provider-aws/v2/internal/clients"
 	features "github.com/upbound/provider-aws/v2/internal/features"
+	"github.com/upbound/provider-aws/v2/internal/secretversion"
 )
 
 // SetupWebhookWithManager registers the conversion webhook for SecretVersion.
@@ -55,7 +58,7 @@ func Setup(mgr ctrl.Manager, o tjcontroller.Options) error {
 	ac := tjcontroller.NewAPICallbacks(mgr, xpresource.ManagedKind(v1beta1.SecretVersion_GroupVersionKind), tjcontroller.WithEventHandler(eventHandler), tjcontroller.WithStatusUpdates(false))
 	opts := []managed.ReconcilerOption{
 		managed.WithExternalConnecter(
-			tjcontroller.NewTerraformPluginSDKAsyncConnector(mgr.GetClient(), o.OperationTrackerStore, o.SetupFn, o.Provider.Resources["aws_secretsmanager_secret_version"],
+			secretversion.NewConnector(mgr.GetClient(), o.OperationTrackerStore, o.SetupFn, o.Provider.Resources["aws_secretsmanager_secret_version"],
 				tjcontroller.WithTerraformPluginSDKAsyncLogger(o.Logger),
 				tjcontroller.WithTerraformPluginSDKAsyncConnectorEventHandler(eventHandler),
 				tjcontroller.WithTerraformPluginSDKAsyncCallbackProvider(ac),
@@ -104,12 +107,16 @@ func Setup(mgr ctrl.Manager, o tjcontroller.Options) error {
 	r := managed.NewReconciler(mgr, xpresource.ManagedKind(v1beta1.SecretVersion_GroupVersionKind), opts...)
 	co := o.ForControllerRuntime()
 	co.RateLimiter = rl
+	secretHandler, err := secretversion.Watch(mgr, &v1beta1.SecretVersion{}, &v1beta1.SecretVersionList{})
+	if err != nil {
+		return errors.Wrap(err, "cannot index SecretVersion references")
+	}
 
 	return ctrl.NewControllerManagedBy(mgr).
 		Named(name).
 		WithOptions(co).
-		WithEventFilter(xpresource.DesiredStateChanged()).
-		Watches(&v1beta1.SecretVersion{}, eventHandler).
+		Watches(&v1beta1.SecretVersion{}, eventHandler, builder.WithPredicates(xpresource.DesiredStateChanged())).
+		WatchesMetadata(&corev1.Secret{}, secretHandler).
 		Complete(
 			reconciliationpolicy.NewReconciler(
 				ratelimiter.NewReconciler(name, r, o.GlobalRateLimiter),

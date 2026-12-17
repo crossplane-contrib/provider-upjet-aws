@@ -1,3 +1,4 @@
+{{- $secretVersion := eq .ResourceType "aws_secretsmanager_secret_version" -}}
 {{ .Header }}
 
 {{ .GenStatement }}
@@ -19,8 +20,15 @@ import (
 	"github.com/crossplane/upjet/v2/pkg/metrics"
 	"github.com/crossplane/upjet/v2/pkg/reconciler/reconciliationpolicy"
 	ctrl "sigs.k8s.io/controller-runtime"
+	{{- if $secretVersion }}
+	corev1 "k8s.io/api/core/v1"
+	"sigs.k8s.io/controller-runtime/pkg/builder"
+	{{- end }}
 
 	"github.com/upbound/provider-aws/v2/internal/clients"
+	{{- if $secretVersion }}
+	"github.com/upbound/provider-aws/v2/internal/secretversion"
+	{{- end }}
 	{{ .Imports }}
 )
 
@@ -64,7 +72,7 @@ func Setup(mgr ctrl.Manager, o tjcontroller.Options) error {
 		managed.WithExternalConnecter(
 			{{- if .UseTerraformPluginSDKClient -}}
               {{- if .UseAsync }}
-              tjcontroller.NewTerraformPluginSDKAsyncConnector(mgr.GetClient(), o.OperationTrackerStore, o.SetupFn, o.Provider.Resources["{{ .ResourceType }}"],
+              {{ if $secretVersion }}secretversion.NewConnector{{ else }}tjcontroller.NewTerraformPluginSDKAsyncConnector{{ end }}(mgr.GetClient(), o.OperationTrackerStore, o.SetupFn, o.Provider.Resources["{{ .ResourceType }}"],
                 tjcontroller.WithTerraformPluginSDKAsyncLogger(o.Logger),
                 tjcontroller.WithTerraformPluginSDKAsyncConnectorEventHandler(eventHandler),
                 tjcontroller.WithTerraformPluginSDKAsyncCallbackProvider(ac),
@@ -159,11 +167,23 @@ func Setup(mgr ctrl.Manager, o tjcontroller.Options) error {
 	co := o.ForControllerRuntime()
 	co.RateLimiter = rl
 
+	{{- if $secretVersion }}
+	secretHandler, err := secretversion.Watch(mgr, &{{ .TypePackageAlias }}SecretVersion{}, &{{ .TypePackageAlias }}SecretVersionList{})
+	if err != nil {
+		return errors.Wrap(err, "cannot index SecretVersion references")
+	}
+	{{- end }}
+
 	return ctrl.NewControllerManagedBy(mgr).
 		Named(name).
 		WithOptions(co).
+		{{- if $secretVersion }}
+		Watches(&{{ .TypePackageAlias }}SecretVersion{}, eventHandler, builder.WithPredicates(xpresource.DesiredStateChanged())).
+		WatchesMetadata(&corev1.Secret{}, secretHandler).
+		{{- else }}
 		WithEventFilter(xpresource.DesiredStateChanged()).
 		Watches(&{{ .TypePackageAlias }}{{ .CRD.Kind }}{}, eventHandler).
+		{{- end }}
 		Complete(
 			reconciliationpolicy.NewReconciler(
 				ratelimiter.NewReconciler(name, r, o.GlobalRateLimiter),

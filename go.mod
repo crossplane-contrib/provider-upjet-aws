@@ -16,6 +16,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/credentials v1.20.10
 	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.4
 	github.com/aws/aws-sdk-go-v2/service/eks v1.104.3
+	github.com/aws/aws-sdk-go-v2/service/secretsmanager v1.50.6
 	github.com/aws/aws-sdk-go-v2/service/sts v1.51.5
 	github.com/aws/smithy-go v1.28.6
 	github.com/crossplane/crossplane-runtime/v2 v2.5.0
@@ -303,7 +304,6 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/savingsplans v1.40.5 // indirect
 	github.com/aws/aws-sdk-go-v2/service/scheduler v1.25.5 // indirect
 	github.com/aws/aws-sdk-go-v2/service/schemas v1.43.6 // indirect
-	github.com/aws/aws-sdk-go-v2/service/secretsmanager v1.50.6 // indirect
 	github.com/aws/aws-sdk-go-v2/service/securityhub v1.85.2 // indirect
 	github.com/aws/aws-sdk-go-v2/service/securityir v1.19.2 // indirect
 	github.com/aws/aws-sdk-go-v2/service/securitylake v1.34.6 // indirect
