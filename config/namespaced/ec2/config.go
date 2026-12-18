@@ -69,6 +69,22 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 		}
 		r.UseAsync = true
 	})
+	p.AddResourceConfigurator("aws_eip_association", func(r *config.Resource) {
+		// Read sets all five fields from the address, but the create
+		// call accepts only one of instance_id and network_interface_id,
+		// and only one of allocation_id and public_ip. Late-initializing
+		// them makes the next create fail, for example after the
+		// instance is replaced.
+		r.LateInitializer = config.LateInitializer{
+			IgnoredFields: []string{
+				"allocation_id",
+				"instance_id",
+				"network_interface_id",
+				"private_ip_address",
+				"public_ip",
+			},
+		}
+	})
 
 	p.AddResourceConfigurator("aws_ec2_transit_gateway_route", func(r *config.Resource) {
 		r.References["transit_gateway_attachment_id"] = config.Reference{
