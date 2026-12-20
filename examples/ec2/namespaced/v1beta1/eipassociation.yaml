@@ -6,42 +6,87 @@ apiVersion: ec2.aws.m.upbound.io/v1beta1
 kind: EIPAssociation
 metadata:
   labels:
-    testing.upbound.io/example-name: eip_assoc
+    testing.upbound.io/example-name: eip-assoc
   name: eip-assoc
   namespace: upbound-system
 spec:
   forProvider:
     allocationIdSelector:
       matchLabels:
-        testing.upbound.io/example-name: example
+        testing.upbound.io/example-name: eip-assoc
     instanceIdSelector:
       matchLabels:
-        testing.upbound.io/example-name: web
+        testing.upbound.io/example-name: eip-assoc
     region: us-west-1
 ---
 apiVersion: ec2.aws.m.upbound.io/v1beta1
 kind: EIP
 metadata:
   labels:
-    testing.upbound.io/example-name: example
-  name: example
+    testing.upbound.io/example-name: eip-assoc
+  name: eip-assoc
   namespace: upbound-system
 spec:
   forProvider:
+    domain: vpc
     region: us-west-1
 ---
 apiVersion: ec2.aws.m.upbound.io/v1beta1
 kind: Instance
 metadata:
   labels:
-    testing.upbound.io/example-name: web
-  name: web
+    testing.upbound.io/example-name: eip-assoc
+  name: eip-assoc
   namespace: upbound-system
 spec:
   forProvider:
     ami: ami-0d9858aa3c6322f73
-    availabilityZone: us-west-1c
     instanceType: t2.micro
     region: us-west-1
+    subnetIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: eip-assoc
     tags:
       Name: HelloWorld
+---
+apiVersion: ec2.aws.m.upbound.io/v1beta1
+kind: InternetGateway
+metadata:
+  labels:
+    testing.upbound.io/example-name: eip-assoc
+  name: eip-assoc
+  namespace: upbound-system
+spec:
+  forProvider:
+    region: us-west-1
+    vpcIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: eip-assoc
+---
+apiVersion: ec2.aws.m.upbound.io/v1beta1
+kind: Subnet
+metadata:
+  labels:
+    testing.upbound.io/example-name: eip-assoc
+  name: eip-assoc
+  namespace: upbound-system
+spec:
+  forProvider:
+    availabilityZone: us-west-1b
+    cidrBlock: 172.16.10.0/24
+    region: us-west-1
+    vpcIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: eip-assoc
+---
+apiVersion: ec2.aws.m.upbound.io/v1beta1
+kind: VPC
+metadata:
+  labels:
+    testing.upbound.io/example-name: eip-assoc
+  name: eip-assoc
+  namespace: upbound-system
+spec:
+  forProvider:
+    cidrBlock: 172.16.0.0/16
+    region: us-west-1

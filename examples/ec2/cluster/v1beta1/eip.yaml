@@ -8,13 +8,13 @@ metadata:
   annotations:
     meta.upbound.io/example-id: ec2/v1beta1/eip
   labels:
-    testing.upbound.io/example-name: lb
-  name: lb
+    testing.upbound.io/example-name: sample-eip
+  name: sample-eip
 spec:
   forProvider:
     instanceSelector:
       matchLabels:
-        testing.upbound.io/example-name: web
+        testing.upbound.io/example-name: sample-eip
     domain: vpc
     region: us-west-1
 ---
@@ -24,12 +24,60 @@ metadata:
   annotations:
     meta.upbound.io/example-id: ec2/v1beta1/eip
   labels:
-    testing.upbound.io/example-name: web
-  name: web
+    testing.upbound.io/example-name: sample-eip
+  name: sample-eip
 spec:
   forProvider:
     ami: ami-07b068f843ec78e72
     instanceType: t3.micro
     region: us-west-1
+    subnetIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: sample-eip
     tags:
       Name: HelloWorld
+---
+apiVersion: ec2.aws.upbound.io/v1beta1
+kind: InternetGateway
+metadata:
+  annotations:
+    meta.upbound.io/example-id: ec2/v1beta1/eip
+  labels:
+    testing.upbound.io/example-name: sample-eip
+  name: sample-eip
+spec:
+  forProvider:
+    region: us-west-1
+    vpcIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: sample-eip
+---
+apiVersion: ec2.aws.upbound.io/v1beta1
+kind: Subnet
+metadata:
+  annotations:
+    meta.upbound.io/example-id: ec2/v1beta1/eip
+  labels:
+    testing.upbound.io/example-name: sample-eip
+  name: sample-eip
+spec:
+  forProvider:
+    availabilityZone: us-west-1b
+    cidrBlock: 172.16.10.0/24
+    region: us-west-1
+    vpcIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: sample-eip
+---
+apiVersion: ec2.aws.upbound.io/v1beta1
+kind: VPC
+metadata:
+  annotations:
+    meta.upbound.io/example-id: ec2/v1beta1/eip
+  labels:
+    testing.upbound.io/example-name: sample-eip
+  name: sample-eip
+spec:
+  forProvider:
+    cidrBlock: 172.16.0.0/16
+    region: us-west-1

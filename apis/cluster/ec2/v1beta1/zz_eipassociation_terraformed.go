@@ -118,6 +118,11 @@ func (tr *EIPAssociation) LateInitialize(attrs []byte) (bool, error) {
 		return false, errors.Wrap(err, "failed to unmarshal Terraform state parameters for late-initialization")
 	}
 	opts := []resource.GenericLateInitializerOption{resource.WithZeroValueJSONOmitEmptyFilter(resource.CNameWildcard)}
+	opts = append(opts, resource.WithNameFilter("AllocationID"))
+	opts = append(opts, resource.WithNameFilter("InstanceID"))
+	opts = append(opts, resource.WithNameFilter("NetworkInterfaceID"))
+	opts = append(opts, resource.WithNameFilter("PrivateIPAddress"))
+	opts = append(opts, resource.WithNameFilter("PublicIP"))
 
 	li := resource.NewGenericLateInitializer(opts...)
 	return li.LateInitialize(&tr.Spec.ForProvider, params)

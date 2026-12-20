@@ -67,7 +67,32 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 		r.References["network_interface"] = config.Reference{
 			TerraformName: "aws_network_interface",
 		}
+		// Read sets instance and network_interface from the address. When an
+		// EIPAssociation owns the association, late-initializing them makes
+		// the EIP revert it after the instance is replaced.
+		r.LateInitializer = config.LateInitializer{
+			IgnoredFields: []string{
+				"instance",
+				"network_interface",
+			},
+		}
 		r.UseAsync = true
+	})
+	p.AddResourceConfigurator("aws_eip_association", func(r *config.Resource) {
+		// Read sets all five fields from the address, but the create
+		// call accepts only one of instance_id and network_interface_id,
+		// and only one of allocation_id and public_ip. Late-initializing
+		// them makes the next create fail, for example after the
+		// instance is replaced.
+		r.LateInitializer = config.LateInitializer{
+			IgnoredFields: []string{
+				"allocation_id",
+				"instance_id",
+				"network_interface_id",
+				"private_ip_address",
+				"public_ip",
+			},
+		}
 	})
 
 	p.AddResourceConfigurator("aws_ec2_transit_gateway_route", func(r *config.Resource) {
