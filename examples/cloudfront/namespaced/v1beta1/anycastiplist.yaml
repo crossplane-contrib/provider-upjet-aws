@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 The Crossplane Authors <https://crossplane.io>
+#
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: cloudfront.aws.m.upbound.io/v1beta1
+kind: AnycastIPList
+metadata:
+  annotations:
+    meta.upbound.io/example-id: cloudfront/v1beta1/anycastiplist
+    upjet.upbound.io/manual-intervention: "Creating an Anycast static IP list requires the account's CloudFront Anycast static IP list quota (0 by default) to be raised first."
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: upbound-system
+spec:
+  forProvider:
+    name: example-anycast-ip-list
+    ipCount: 3
+    tags:
+      Name: example-anycast-ip-list
