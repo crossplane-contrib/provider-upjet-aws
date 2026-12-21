@@ -435,7 +435,16 @@ type DistributionInitParameters struct {
 	Aliases []*string `json:"aliases,omitempty" tf:"aliases,omitempty"`
 
 	// ID of the Anycast static IP list that is associated with the distribution.
+	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/cluster/cloudfront/v1beta1.AnycastIPList
 	AnycastIPListID *string `json:"anycastIpListId,omitempty" tf:"anycast_ip_list_id,omitempty"`
+
+	// Reference to a AnycastIPList in cloudfront to populate anycastIpListId.
+	// +kubebuilder:validation:Optional
+	AnycastIPListIDRef *v2.Reference `json:"anycastIpListIdRef,omitempty" tf:"-"`
+
+	// Selector for a AnycastIPList in cloudfront to populate anycastIpListId.
+	// +kubebuilder:validation:Optional
+	AnycastIPListIDSelector *v2.Selector `json:"anycastIpListIdSelector,omitempty" tf:"-"`
 
 	// Cache tag configuration block for cache tag extraction from origin responses (maximum one). See the AWS documentation for more information about cache tags.
 	CacheTagConfig []CacheTagConfigInitParameters `json:"cacheTagConfig,omitempty" tf:"cache_tag_config,omitempty"`
@@ -636,8 +645,17 @@ type DistributionParameters struct {
 	Aliases []*string `json:"aliases,omitempty" tf:"aliases,omitempty"`
 
 	// ID of the Anycast static IP list that is associated with the distribution.
+	// +crossplane:generate:reference:type=github.com/upbound/provider-aws/v2/apis/cluster/cloudfront/v1beta1.AnycastIPList
 	// +kubebuilder:validation:Optional
 	AnycastIPListID *string `json:"anycastIpListId,omitempty" tf:"anycast_ip_list_id,omitempty"`
+
+	// Reference to a AnycastIPList in cloudfront to populate anycastIpListId.
+	// +kubebuilder:validation:Optional
+	AnycastIPListIDRef *v2.Reference `json:"anycastIpListIdRef,omitempty" tf:"-"`
+
+	// Selector for a AnycastIPList in cloudfront to populate anycastIpListId.
+	// +kubebuilder:validation:Optional
+	AnycastIPListIDSelector *v2.Selector `json:"anycastIpListIdSelector,omitempty" tf:"-"`
 
 	// Cache tag configuration block for cache tag extraction from origin responses (maximum one). See the AWS documentation for more information about cache tags.
 	// +kubebuilder:validation:Optional
