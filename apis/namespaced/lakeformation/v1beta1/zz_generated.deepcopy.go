@@ -2434,8 +2434,8 @@ func (in *OptInInitParameters) DeepCopyInto(out *OptInInitParameters) {
 	*out = *in
 	if in.Condition != nil {
 		in, out := &in.Condition, &out.Condition
-		*out = make([]ConditionInitParameters, len(*in))
-		copy(*out, *in)
+		*out = new(ConditionInitParameters)
+		**out = **in
 	}
 	if in.Principal != nil {
 		in, out := &in.Principal, &out.Principal
@@ -2496,10 +2496,8 @@ func (in *OptInObservation) DeepCopyInto(out *OptInObservation) {
 	*out = *in
 	if in.Condition != nil {
 		in, out := &in.Condition, &out.Condition
-		*out = make([]ConditionObservation, len(*in))
-		for i := range *in {
-			(*in)[i].DeepCopyInto(&(*out)[i])
-		}
+		*out = new(ConditionObservation)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.ID != nil {
 		in, out := &in.ID, &out.ID
@@ -2548,8 +2546,8 @@ func (in *OptInParameters) DeepCopyInto(out *OptInParameters) {
 	*out = *in
 	if in.Condition != nil {
 		in, out := &in.Condition, &out.Condition
-		*out = make([]ConditionParameters, len(*in))
-		copy(*out, *in)
+		*out = new(ConditionParameters)
+		**out = **in
 	}
 	if in.Principal != nil {
 		in, out := &in.Principal, &out.Principal

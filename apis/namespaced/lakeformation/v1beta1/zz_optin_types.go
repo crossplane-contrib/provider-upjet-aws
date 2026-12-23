@@ -263,7 +263,7 @@ type LfTagPolicyParameters struct {
 type OptInInitParameters struct {
 
 	// Lake Formation condition, which applies to permissions and opt-ins that contain an expression. See condition Block for more details.
-	Condition []ConditionInitParameters `json:"condition,omitempty" tf:"condition,omitempty"`
+	Condition *ConditionInitParameters `json:"condition,omitempty" tf:"condition,omitempty"`
 
 	// Lake Formation principal. Supported principals are IAM users or IAM roles. See principal Block for more details.
 	Principal *PrincipalInitParameters `json:"principal,omitempty" tf:"principal,omitempty"`
@@ -275,7 +275,7 @@ type OptInInitParameters struct {
 type OptInObservation struct {
 
 	// Lake Formation condition, which applies to permissions and opt-ins that contain an expression. See condition Block for more details.
-	Condition []ConditionObservation `json:"condition,omitempty" tf:"condition,omitempty"`
+	Condition *ConditionObservation `json:"condition,omitempty" tf:"condition,omitempty"`
 
 	// Identifier for the catalog resource.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
@@ -301,7 +301,7 @@ type OptInParameters struct {
 
 	// Lake Formation condition, which applies to permissions and opt-ins that contain an expression. See condition Block for more details.
 	// +kubebuilder:validation:Optional
-	Condition []ConditionParameters `json:"condition,omitempty" tf:"condition,omitempty"`
+	Condition *ConditionParameters `json:"condition,omitempty" tf:"condition,omitempty"`
 
 	// Lake Formation principal. Supported principals are IAM users or IAM roles. See principal Block for more details.
 	// +kubebuilder:validation:Optional
