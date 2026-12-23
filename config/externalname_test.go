@@ -1004,3 +1004,65 @@ func TestSSOAdminCustomerManagedPolicyAttachmentGetIDFn(t *testing.T) {
 		})
 	}
 }
+
+func TestRouteGetIDFn(t *testing.T) {
+	t.Parallel()
+	ipv4Parameters := map[string]any{
+		"route_table_id":         "rtb-0123456789abcdef0",
+		"destination_cidr_block": "0.0.0.0/0",
+	}
+	cases := map[string]struct {
+		externalName string
+		parameters   map[string]any
+		wantID       string
+		wantErr      bool
+	}{
+		"CreatedRouteKeepsTerraformID": {
+			externalName: "r-rtb-0123456789abcdef01080289494",
+			parameters:   ipv4Parameters,
+			wantID:       "r-rtb-0123456789abcdef01080289494",
+		},
+		"ImportedRouteKeepsImportID": {
+			externalName: "rtb-0123456789abcdef0_0.0.0.0/0",
+			parameters:   ipv4Parameters,
+			wantID:       "rtb-0123456789abcdef0_0.0.0.0/0",
+		},
+		"NoExternalNameIPv4": {
+			parameters: ipv4Parameters,
+			wantID:     "rtb-0123456789abcdef0_0.0.0.0/0",
+		},
+		"NoExternalNameIPv6": {
+			parameters: map[string]any{"route_table_id": "rtb-0123456789abcdef0", "destination_ipv6_cidr_block": "::/0"},
+			wantID:     "rtb-0123456789abcdef0_::/0",
+		},
+		"NoExternalNamePrefixList": {
+			parameters: map[string]any{"route_table_id": "rtb-0123456789abcdef0", "destination_prefix_list_id": "pl-0123456789abcdef0"},
+			wantID:     "rtb-0123456789abcdef0_pl-0123456789abcdef0",
+		},
+		"NoExternalNameNoRouteTable": {
+			parameters: map[string]any{"destination_cidr_block": "0.0.0.0/0"},
+			wantErr:    true,
+		},
+		"NoExternalNameNoDestination": {
+			parameters: map[string]any{"route_table_id": "rtb-0123456789abcdef0"},
+			wantErr:    true,
+		},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			gotID, err := route().GetIDFn(context.Background(), tc.externalName, tc.parameters, nil)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatalf("GetIDFn() = %q, want an error", gotID)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("GetIDFn() error = %v", err)
+			}
+			if gotID != tc.wantID {
+				t.Errorf("GetIDFn() = %q, want %q", gotID, tc.wantID)
+			}
+		})
+	}
+}
