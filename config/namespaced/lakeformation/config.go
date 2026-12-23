@@ -55,6 +55,8 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 			TerraformName: "aws_lakeformation_resource",
 			Extractor:     `github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("arn",false)`,
 		}
+
+		r.AddSingletonListConversion("condition", "condition")
 		r.AddSingletonListConversion("principal", "principal")
 		r.AddSingletonListConversion("resource_data", "resourceData")
 		r.AddSingletonListConversion("resource_data[*].catalog", "resourceData[*].catalog")
