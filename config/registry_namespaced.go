@@ -24,6 +24,8 @@ import (
 // configuration is being read for the code generation pipelines.
 // In that case, we will only use the JSON schema for generating
 // the CRDs.
+// Outside code generation no references are injected from examples: the
+// registry metadata is not loaded.
 func GetProviderNamespaced(_ context.Context, fwProvider fwprovider.Provider, sdkProvider *schema.Provider, generationProvider bool, skipDefaultTags bool) (*config.Provider, error) {
 	if generationProvider {
 		p, err := getProviderSchema(providerSchema)
@@ -56,10 +58,13 @@ func GetProviderNamespaced(_ context.Context, fwProvider fwprovider.Provider, sd
 	if !skipDefaultTags {
 		defaultResourceOptions = append(defaultResourceOptions, AddExternalTagsField())
 	}
+	if !generationProvider {
+		defaultResourceOptions = append(defaultResourceOptions, metadataStub())
+	}
 
 	modulePath := "github.com/upbound/provider-aws/v2"
 	pc := config.NewProvider([]byte(providerSchema), "aws",
-		modulePath, providerMetadata,
+		modulePath, metadataFor(generationProvider),
 		config.WithShortName("aws"),
 		config.WithRootGroup("aws.m.upbound.io"),
 		config.WithIncludeList(CLIReconciledResourceList()),
