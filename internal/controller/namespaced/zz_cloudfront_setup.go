@@ -9,6 +9,7 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
+	anycastiplist "github.com/upbound/provider-aws/v2/internal/controller/namespaced/cloudfront/anycastiplist"
 	cachepolicy "github.com/upbound/provider-aws/v2/internal/controller/namespaced/cloudfront/cachepolicy"
 	distribution "github.com/upbound/provider-aws/v2/internal/controller/namespaced/cloudfront/distribution"
 	fieldlevelencryptionconfig "github.com/upbound/provider-aws/v2/internal/controller/namespaced/cloudfront/fieldlevelencryptionconfig"
@@ -30,6 +31,7 @@ import (
 // the supplied manager.
 func Setup_cloudfront(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
+		anycastiplist.Setup,
 		cachepolicy.Setup,
 		distribution.Setup,
 		fieldlevelencryptionconfig.Setup,
@@ -57,6 +59,7 @@ func Setup_cloudfront(mgr ctrl.Manager, o controller.Options) error {
 // the supplied manager gated.
 func SetupGated_cloudfront(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
+		anycastiplist.SetupGated,
 		cachepolicy.SetupGated,
 		distribution.SetupGated,
 		fieldlevelencryptionconfig.SetupGated,
@@ -83,6 +86,7 @@ func SetupGated_cloudfront(mgr ctrl.Manager, o controller.Options) error {
 // SetupWebhookWithManager_cloudfront registers conversion webhooks for all resource kinds in the group.
 func SetupWebhookWithManager_cloudfront(mgr ctrl.Manager) error {
 	for _, setup := range []func(ctrl.Manager) error{
+		anycastiplist.SetupWebhookWithManager,
 		cachepolicy.SetupWebhookWithManager,
 		distribution.SetupWebhookWithManager,
 		fieldlevelencryptionconfig.SetupWebhookWithManager,

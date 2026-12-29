@@ -2430,6 +2430,16 @@ func (in *DistributionInitParameters) DeepCopyInto(out *DistributionInitParamete
 		*out = new(string)
 		**out = **in
 	}
+	if in.AnycastIPListIDRef != nil {
+		in, out := &in.AnycastIPListIDRef, &out.AnycastIPListIDRef
+		*out = new(v2.Reference)
+		(*in).DeepCopyInto(*out)
+	}
+	if in.AnycastIPListIDSelector != nil {
+		in, out := &in.AnycastIPListIDSelector, &out.AnycastIPListIDSelector
+		*out = new(v2.Selector)
+		(*in).DeepCopyInto(*out)
+	}
 	if in.CacheTagConfig != nil {
 		in, out := &in.CacheTagConfig, &out.CacheTagConfig
 		*out = new(CacheTagConfigInitParameters)
@@ -2871,6 +2881,16 @@ func (in *DistributionParameters) DeepCopyInto(out *DistributionParameters) {
 		in, out := &in.AnycastIPListID, &out.AnycastIPListID
 		*out = new(string)
 		**out = **in
+	}
+	if in.AnycastIPListIDRef != nil {
+		in, out := &in.AnycastIPListIDRef, &out.AnycastIPListIDRef
+		*out = new(v2.Reference)
+		(*in).DeepCopyInto(*out)
+	}
+	if in.AnycastIPListIDSelector != nil {
+		in, out := &in.AnycastIPListIDSelector, &out.AnycastIPListIDSelector
+		*out = new(v2.Selector)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.CacheTagConfig != nil {
 		in, out := &in.CacheTagConfig, &out.CacheTagConfig

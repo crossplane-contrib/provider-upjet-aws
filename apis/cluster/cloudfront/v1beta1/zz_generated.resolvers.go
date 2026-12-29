@@ -25,6 +25,26 @@ func (mg *Distribution) ResolveReferences( // ResolveReferences of this Distribu
 
 	var rsp reference.ResolutionResponse
 	var err error
+	{
+		m, l, err = apisresolver.GetManagedResource("cloudfront.aws.upbound.io", "v1beta1", "AnycastIPList", "AnycastIPListList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.AnycastIPListID),
+			Extract:      reference.ExternalName(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.AnycastIPListIDRef,
+			Selector:     mg.Spec.ForProvider.AnycastIPListIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.AnycastIPListID")
+	}
+	mg.Spec.ForProvider.AnycastIPListID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.AnycastIPListIDRef = rsp.ResolvedReference
 
 	for i3 := 0; i3 < len(mg.Spec.ForProvider.OrderedCacheBehavior); i3++ {
 		for i4 := 0; i4 < len(mg.Spec.ForProvider.OrderedCacheBehavior[i3].FunctionAssociation); i4++ {
@@ -120,6 +140,26 @@ func (mg *Distribution) ResolveReferences( // ResolveReferences of this Distribu
 
 		}
 	}
+	{
+		m, l, err = apisresolver.GetManagedResource("cloudfront.aws.upbound.io", "v1beta1", "AnycastIPList", "AnycastIPListList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.AnycastIPListID),
+			Extract:      reference.ExternalName(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.AnycastIPListIDRef,
+			Selector:     mg.Spec.InitProvider.AnycastIPListIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.AnycastIPListID")
+	}
+	mg.Spec.InitProvider.AnycastIPListID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.AnycastIPListIDRef = rsp.ResolvedReference
+
 	for i3 := 0; i3 < len(mg.Spec.InitProvider.OrderedCacheBehavior); i3++ {
 		for i4 := 0; i4 < len(mg.Spec.InitProvider.OrderedCacheBehavior[i3].FunctionAssociation); i4++ {
 			{
