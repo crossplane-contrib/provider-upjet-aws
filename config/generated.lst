@@ -176,6 +176,7 @@
 "aws_cloudformation_stack",
 "aws_cloudformation_stack_set",
 "aws_cloudformation_stack_set_instance",
+"aws_cloudfront_anycast_ip_list",
 "aws_cloudfront_cache_policy",
 "aws_cloudfront_distribution",
 "aws_cloudfront_field_level_encryption_config",

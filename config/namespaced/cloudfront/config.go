@@ -15,6 +15,9 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 	p.AddResourceConfigurator("aws_cloudfront_distribution", func(r *config.Resource) {
 		r.UseAsync = true
 		delete(r.References, "origin.domain_name")
+		r.References["anycast_ip_list_id"] = config.Reference{
+			TerraformName: "aws_cloudfront_anycast_ip_list",
+		}
 		// Temporary edit until example generation pipeline fix
 		for i, exp := range r.MetaResource.Examples {
 			if exp.Name == "s3_distribution" {

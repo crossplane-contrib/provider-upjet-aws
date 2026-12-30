@@ -187,6 +187,7 @@ import (
 	stackcloudformation "github.com/upbound/provider-aws/v2/internal/controller/namespaced/cloudformation/stack"
 	stackset "github.com/upbound/provider-aws/v2/internal/controller/namespaced/cloudformation/stackset"
 	stacksetinstance "github.com/upbound/provider-aws/v2/internal/controller/namespaced/cloudformation/stacksetinstance"
+	anycastiplist "github.com/upbound/provider-aws/v2/internal/controller/namespaced/cloudfront/anycastiplist"
 	cachepolicy "github.com/upbound/provider-aws/v2/internal/controller/namespaced/cloudfront/cachepolicy"
 	distribution "github.com/upbound/provider-aws/v2/internal/controller/namespaced/cloudfront/distribution"
 	fieldlevelencryptionconfig "github.com/upbound/provider-aws/v2/internal/controller/namespaced/cloudfront/fieldlevelencryptionconfig"
@@ -1288,6 +1289,7 @@ func Setup_monolith(mgr ctrl.Manager, o controller.Options) error {
 		stackcloudformation.Setup,
 		stackset.Setup,
 		stacksetinstance.Setup,
+		anycastiplist.Setup,
 		cachepolicy.Setup,
 		distribution.Setup,
 		fieldlevelencryptionconfig.Setup,
@@ -2395,6 +2397,7 @@ func SetupGated_monolith(mgr ctrl.Manager, o controller.Options) error {
 		stackcloudformation.SetupGated,
 		stackset.SetupGated,
 		stacksetinstance.SetupGated,
+		anycastiplist.SetupGated,
 		cachepolicy.SetupGated,
 		distribution.SetupGated,
 		fieldlevelencryptionconfig.SetupGated,
@@ -3501,6 +3504,7 @@ func SetupWebhookWithManager_monolith(mgr ctrl.Manager) error {
 		stackcloudformation.SetupWebhookWithManager,
 		stackset.SetupWebhookWithManager,
 		stacksetinstance.SetupWebhookWithManager,
+		anycastiplist.SetupWebhookWithManager,
 		cachepolicy.SetupWebhookWithManager,
 		distribution.SetupWebhookWithManager,
 		fieldlevelencryptionconfig.SetupWebhookWithManager,

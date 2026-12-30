@@ -153,6 +153,8 @@ var TerraformPluginFrameworkExternalNameConfigs = map[string]config.ExternalName
 
 	// cloudfront
 	//
+	// Cloudfront Anycast IP List can be imported using the ID
+	"aws_cloudfront_anycast_ip_list": identifierFromProviderWithDefaultStub("aip_stub000000000000000000"),
 	// Cloudfront VPC Origin can be imported using the ID
 	"aws_cloudfront_vpc_origin": identifierFromProviderWithDefaultStub("vo_stub000000000000000000"),
 	// Cloudfront Key Value Store can be imported using the name
