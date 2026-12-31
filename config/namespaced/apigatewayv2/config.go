@@ -47,6 +47,10 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 		// terraform to re-create the resource if those in the list changed. Upjet workspaces contain only a single
 		// resource, so this is irrelevant.
 		delete(r.TerraformResource.Schema, "triggers")
+		// no examples at runtime: metadata is loaded for code generation only
+		if len(r.MetaResource.Examples) == 0 {
+			return
+		}
 		if err := r.MetaResource.Examples[0].SetPathValue("lifecycle", nil); err != nil {
 			panic(err)
 		}
